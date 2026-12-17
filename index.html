@@ -6,20 +6,21 @@
 <title>PLAYER. — одежда онлайн в Молдове</title>
 <meta name="description" content="PLAYER. — магазин одежды онлайн в Молдове. Заказ через Telegram.">
 <style>
-:root{--bg:#000;--fg:#fff;--mute:#8c8c8c;--line:#242424;--card:#0c0c0c;--w:1160px}
+:root{--ez:cubic-bezier(.22,1,.36,1);--bg:#000;--fg:#fff;--mute:#8c8c8c;--line:#242424;--card:#0c0c0c;--w:1160px}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--bg)}
+html{scroll-behavior:auto;background:var(--bg);-webkit-tap-highlight-color:transparent;text-rendering:optimizeSpeed}
+body{overscroll-behavior-y:none}
 body{background:var(--bg);color:var(--fg);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
-header{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:#000;border-bottom:1px solid var(--line);transform:translateZ(0);backface-visibility:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
 .bar img{height:22px;display:block}
 nav{display:flex;align-items:center;gap:28px;font-size:15px;color:var(--mute)}
 nav a:hover{color:var(--fg)}
-.btn{display:inline-block;padding:14px 28px;border:1px solid var(--fg);font-weight:600;font-size:15px;text-align:center;transition:background .2s,color .2s}
+.btn{display:inline-block;padding:14px 28px;border:1px solid var(--fg);font-weight:600;font-size:15px;text-align:center;transition:background .25s var(--ez),color .25s var(--ez)}
 .btn.solid{background:var(--fg);color:#000}
 .btn.solid:hover{background:#d9d9d9}
 .btn.line:hover{background:var(--fg);color:#000}
@@ -36,7 +37,7 @@ h2{font-size:32px;font-weight:700;letter-spacing:-.01em}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 22px}
 .card{display:block}
 .pic{position:relative;aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s var(--ez);will-change:transform}
 .card:hover .pic img{transform:scale(1.03)}
 .tag{position:absolute;left:12px;top:12px;background:#000;border:1px solid var(--fg);font-size:12px;font-weight:600;padding:4px 10px}
 .card h3{font-size:17px;font-weight:600;margin-top:14px}
@@ -82,16 +83,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 /* animation */
 .hero .logo-hero{animation:reveal .9s steps(14,end) both,flick 1.6s linear both,glitch 7s 3s infinite}
-.hero p{animation:up .7s .9s both ease-out}
-.hero .cta{animation:up .7s 1.1s both ease-out}
+.hero p{animation:up .8s .9s both var(--ez)}
+.hero .cta{animation:up .8s 1.1s both var(--ez)}
 .bar img:hover{animation:glitch .5s}
 @keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes flick{0%,55%,100%{opacity:1}60%{opacity:.2}65%{opacity:1}72%{opacity:.5}78%{opacity:1}}
 @keyframes glitch{0%,90%,100%{transform:none;filter:none}92%{transform:translate(-4px,0);filter:drop-shadow(4px 0 0 rgba(255,255,255,.45))}94%{transform:translate(4px,1px)}96%{transform:translate(-2px,0)}98%{transform:translate(2px,-1px)}}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.rv{opacity:0}
+.rv.in{opacity:1;animation:rise 1s var(--ez) backwards;animation-delay:var(--d,0s)}
 @media(prefers-reduced-motion:reduce){.hero .logo-hero,.blink{animation-iteration-count:1!important}}
 /* press start */
-main,header,footer{transition:opacity 1.1s ease,transform 1.1s ease}
+main,header,footer{transition:opacity 1.1s var(--ez),transform 1.1s var(--ez)}
 .pre{overflow:hidden}
 .pre main,.pre header,.pre footer{opacity:0;transform:scale(1.04);pointer-events:none}
 .pre .hero .logo-hero,.pre .hero p,.pre .hero .cta{animation:none;opacity:0}
@@ -108,18 +112,20 @@ html{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar{display:none}
 #xp{position:fixed;right:16px;top:50%;transform:translateY(-50%);height:min(280px,42vh);width:6px;z-index:20;background:repeating-linear-gradient(to top,#2a2a2a 0 10px,transparent 10px 14px);cursor:pointer;transition:opacity .6s}
 #xp::before{content:"";position:absolute;inset:0 -9px}
-#xp i{position:absolute;left:0;right:0;bottom:0;height:0;background:repeating-linear-gradient(to top,#fff 0 10px,transparent 10px 14px)}
+#xp i{position:absolute;left:0;right:0;bottom:0;height:100%;clip-path:inset(100% 0 0 0);background:repeating-linear-gradient(to top,#fff 0 10px,transparent 10px 14px)}
 #xp b{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
 .pre #xp{opacity:0}
 @media(max-width:640px){#xp{right:8px;width:4px}}
 /* categories + curtain */
 #crows{border-bottom:1px solid var(--line)}
-.crow{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:20px;padding:22px 0;border-top:1px solid var(--line);text-align:left;color:#555;transition:color .25s,padding .35s}
-.crow:hover,.crow:focus-visible{color:#fff;padding-left:18px}
+.crow{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:20px;padding:22px 0;border-top:1px solid var(--line);text-align:left;color:#555;transition:color .3s var(--ez)}
+.crow .cn{transition:transform .5s var(--ez);will-change:transform}
+.crow:hover,.crow:focus-visible{color:#fff}
+.crow:hover .cn,.crow:focus-visible .cn{transform:translateX(18px)}
 .cn{font-size:clamp(34px,7vw,76px);font-weight:800;letter-spacing:-.02em;line-height:1}
 .cm{font-size:14px;color:var(--mute);white-space:nowrap}
-#shade{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-#curtain{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(780px,100%);background:#000;border-left:1px solid #3a3a3a;display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .7s cubic-bezier(.77,0,.18,1),visibility 0s .7s}
+#shade{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.74);opacity:0;visibility:hidden;transition:opacity .5s var(--ez),visibility 0s .5s;will-change:opacity}
+#curtain{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(780px,100%);background:#000;border-left:1px solid #3a3a3a;display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .7s cubic-bezier(.77,0,.18,1),visibility 0s .7s;will-change:transform;backface-visibility:hidden}
 .cur{overflow:hidden}
 .cur #shade{opacity:1;visibility:visible;transition-delay:0s}
 .cur #curtain{transform:none;visibility:visible;transition-delay:0s}
@@ -127,7 +133,7 @@ html::-webkit-scrollbar{display:none}
 .chead h2{font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
 .chead button{border:1px solid var(--fg);padding:10px 18px;font-weight:600;font-size:15px;transition:background .2s,color .2s}
 .chead button:hover{background:var(--fg);color:#000}
-.cbody{flex:1;overflow:auto;padding:28px 32px 56px;scrollbar-width:none}
+.cbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28px 32px 56px;scrollbar-width:none}
 .cbody::-webkit-scrollbar{display:none}
 .cbody .grid{grid-template-columns:repeat(2,1fr)}
 .cempty{border:1px dashed #333;padding:48px 28px;color:var(--mute);display:grid;gap:24px;justify-items:start}
@@ -151,7 +157,7 @@ html::-webkit-scrollbar{display:none}
 .swatches button[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:3px}
 .empty .st{color:var(--fg);font-weight:600;font-size:16px;margin-bottom:10px}
 /* framed cards */
-.card{border:1px solid #262626;background:#060606;padding:10px;transition:border-color .3s,transform .4s}
+.card{border:1px solid #262626;background:#060606;padding:10px;transition:border-color .3s var(--ez),transform .5s var(--ez)}
 .card:hover{border-color:var(--fg);transform:translateY(-4px)}
 .card h3{padding:0 4px}
 .card .row{margin-top:10px;padding:12px 4px 4px;border-top:1px solid var(--line)}
@@ -164,10 +170,10 @@ html::-webkit-scrollbar{display:none}
 @media(max-width:640px){.card{padding:7px}.sw{right:10px}}
 
 /* cards v3: no corner marks, colour changes only on the side dots */
-.pic .lay{position:absolute;inset:0;opacity:0;transition:opacity .35s ease,transform .5s}
+.pic .lay{position:absolute;inset:0;opacity:0;transition:opacity .35s var(--ez);will-change:opacity}
 .pic .lay.on{opacity:1}
-.sw{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:11px;padding:10px 7px;border-radius:20px;background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
-.dot{position:relative;display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.85);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.sw{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:11px;padding:10px 7px;border-radius:20px;background:rgba(0,0,0,.5)}
+.dot{position:relative;display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.85);cursor:pointer;transition:transform .25s var(--ez),box-shadow .25s var(--ez)}
 .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%}
 .dot:hover,.dot.act{transform:scale(1.25);box-shadow:0 0 0 2px #fff}
 .dot.act:not(:hover){box-shadow:0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.28)}
@@ -231,7 +237,7 @@ html::-webkit-scrollbar{display:none}
   <a class="back" href="#categories">← Каталог</a>
   <div class="pgrid">
     <div class="gal">
-      <div class="pic" id="gpic"><img id="big" alt=""></div>
+      <div class="pic" id="gpic"><img id="big" alt="" decoding="async"></div>
       <div class="thumbs" id="thumbs"></div>
     </div>
     <div class="info">
@@ -298,7 +304,7 @@ const offPct = p => Math.round((1 - p.price / p.old) * 100);
 function statusHTML(p) { return '<span class="st"><i class="' + (p.stock ? "on" : "") + '"></i>' + (p.stock ? "В наличии в Кишинёве" : "Под заказ") + '</span>'; }
 function priceHTML(p) { return p.price == null ? "<b>Цена в Telegram</b>" : (p.old ? "<s>" + p.old + "</s>" : "") + "<b>" + p.price + " lei</b>"; }
 function cardHTML(p) {
-  const lays = p.colors.map((c, i) => '<img class="lay' + (i ? "" : " on") + '" data-k="' + i + '" src="' + S(c.imgs[0]) + '" alt="' + p.name + ", " + c.n.toLowerCase() + '">').join("");
+  const lays = p.colors.map((c, i) => '<img decoding="async" class="lay' + (i ? "" : " on") + '" data-k="' + i + '" src="' + S(c.imgs[0]) + '" alt="' + p.name + ", " + c.n.toLowerCase() + '">').join("");
   const sw = p.colors.map((c, i) => '<span class="dot' + (i ? "" : " act") + '" data-k="' + i + '" role="button" aria-label="' + c.n + '" style="background:' + c.hex + '"></span>').join("");
   const off = p.old ? '<span class="off">-' + offPct(p) + '%</span>' : "";
   return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="sw">' + sw + '</div></div><h3>' + p.name + '</h3><div class="row">' + statusHTML(p) + '<span class="pr">' + priceHTML(p) + '</span></div></a>';
@@ -364,7 +370,7 @@ function render() {
     const b = document.createElement("button");
     b.type = "button"; b.className = P.cut ? "cut" : ""; b.setAttribute("aria-label", c.n + ", фото " + (j + 1));
     b.setAttribute("aria-pressed", k === ci && j === ii);
-    b.innerHTML = '<img alt="">'; b.firstChild.src = S(src);
+    b.innerHTML = '<img alt="" decoding="async">'; b.firstChild.src = S(src);
     b.onclick = () => { ci = k; ii = j; render(); };
     t.appendChild(b);
   }));
@@ -402,22 +408,100 @@ addEventListener("keydown", go);
 st.focus();
 
 const xp = $("xp"), fill = xp.querySelector("i"), pct = xp.querySelector("b");
-function prog() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  xp.style.display = max > 20 ? "" : "none";
-  const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-  fill.style.height = (p * 100) + "%";
-  pct.textContent = Math.round(p * 100) + "%";
+let MAX = 0, raf = 0, lastP = -1, lastN = -1;
+function draw() {
+  raf = 0;
+  const p = MAX > 0 ? Math.min(1, Math.max(0, scrollY / MAX)) : 0;
+  if (p === lastP) return;
+  lastP = p;
+  fill.style.clipPath = "inset(" + ((1 - p) * 100).toFixed(2) + "% 0 0 0)";
+  const n = Math.round(p * 100);
+  if (n !== lastN) { lastN = n; pct.textContent = n + "%"; }
+}
+function measure() {
+  MAX = document.documentElement.scrollHeight - innerHeight;
+  xp.style.display = MAX > 20 ? "" : "none";
+  lastP = -1; draw();
 }
 xp.addEventListener("click", e => {
   const r = xp.getBoundingClientRect();
   const p = 1 - (e.clientY - r.top) / r.height;
-  scrollTo({ top: p * (document.documentElement.scrollHeight - innerHeight), behavior: "smooth" });
+  goTo(p * MAX);
 });
-addEventListener("scroll", prog, { passive: true });
-addEventListener("resize", prog);
-addEventListener("hashchange", () => setTimeout(prog, 50));
-prog();
+addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+addEventListener("resize", measure);
+addEventListener("load", measure);
+addEventListener("hashchange", () => setTimeout(measure, 50));
+if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+measure();
+
+
+/* inertial smooth scroll: runs on every display frame (60/120/144 Hz) */
+const SM = { on: !matchMedia("(prefers-reduced-motion: reduce)").matches, cur: 0, tgt: 0, run: false, last: 0, set: -1 };
+const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
+function sStep(t) {
+  if (!SM.run) return;
+  if (SM.set >= 0 && Math.abs(scrollY - SM.set) > 3) { SM.run = false; return; } /* кто-то другой прокрутил страницу */
+  const dt = SM.last ? Math.min(0.05, Math.max(0.001, (t - SM.last) / 1000)) : 1 / 60;
+  SM.last = t;
+  const d = SM.tgt - SM.cur;
+  if (Math.abs(d) < 0.08) { SM.cur = SM.tgt; SM.run = false; }
+  else SM.cur += d * (1 - Math.exp(-dt * 8));
+  SM.set = SM.cur;
+  scrollTo(0, SM.cur);
+  if (SM.run) requestAnimationFrame(sStep);
+}
+function goTo(y) {
+  if (!SM.on) { scrollTo({ top: y, behavior: "smooth" }); return; }
+  SM.tgt = Math.min(maxY(), Math.max(0, y));
+  if (!SM.run) { SM.cur = scrollY; SM.set = scrollY; SM.last = 0; SM.run = true; requestAnimationFrame(sStep); }
+}
+const blocked = () => { const c = document.body.classList; return c.contains("pre") || c.contains("cur"); };
+addEventListener("wheel", e => {
+  if (!SM.on || e.ctrlKey || e.defaultPrevented || blocked()) return;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  const k = e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1;
+  goTo((SM.run ? SM.tgt : scrollY) + e.deltaY * k);
+}, { passive: false });
+addEventListener("keydown", e => {
+  if (!SM.on || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || blocked()) return;
+  const a = document.activeElement, tag = a ? a.tagName : "";
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || ((tag === "BUTTON" || tag === "A") && e.key === " ")) return;
+  const base = SM.run ? SM.tgt : scrollY, page = innerHeight * 0.88;
+  let y = null;
+  if (e.key === "ArrowDown") y = base + 90;
+  else if (e.key === "ArrowUp") y = base - 90;
+  else if (e.key === "PageDown" || (e.key === " " && !e.shiftKey)) y = base + page;
+  else if (e.key === "PageUp" || (e.key === " " && e.shiftKey)) y = base - page;
+  else if (e.key === "Home") y = 0;
+  else if (e.key === "End") y = maxY();
+  if (y === null) return;
+  e.preventDefault(); goTo(y);
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!SM.on || !a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const id = a.getAttribute("href").slice(1);
+  if (!id || id.indexOf("~") > -1) return;
+  const el = document.getElementById(id);
+  if (!el || !el.getClientRects().length) return;
+  e.preventDefault();
+  history.pushState(null, "", "#" + id);
+  goTo(el.getBoundingClientRect().top + scrollY);
+});
+
+/* blocks glide in as you scroll */
+if (SM.on && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll("#home section .head, #home .crow, #home .card, #home .cols > div, #home .contact, #home .empty").forEach(el => {
+    const i = Array.prototype.indexOf.call(el.parentNode.children, el);
+    el.style.setProperty("--d", (i % 4) * 0.07 + "s");
+    el.classList.add("rv"); io.observe(el);
+  });
+}
 
 /* catalog curtain */
 const CATS = ["HOODIES", "T-SHIRTS", "JEANS", "JACKETS", "PANTS", "CAPS"];
