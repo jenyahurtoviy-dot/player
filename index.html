@@ -249,6 +249,9 @@ html:has(body.pre){overflow:hidden}
 #start{height:100vh;height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #start img{width:min(520px,calc((100vw - 32px) * .86));max-width:none;transform:none}
 #start .go{white-space:nowrap}
+#start img{animation:reveal .9s steps(14,end) both,flick 1.6s linear both,glitch 7s 3s infinite}
+#start.out img{animation:none}
+@media(prefers-reduced-motion:reduce){#start img{animation-iteration-count:1!important}}
 </style>
 </head>
 <body class="pre">
