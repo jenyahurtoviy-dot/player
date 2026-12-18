@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <title>PLAYER. — одежда онлайн в Молдове</title>
 <meta name="description" content="PLAYER. — магазин одежды онлайн в Молдове. Заказ через Telegram.">
@@ -39,7 +39,7 @@ h2{font-size:32px;font-weight:700;letter-spacing:-.01em}
 .card{display:block}
 .pic{position:relative;aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s var(--ez);will-change:transform}
-.card:hover .pic img{transform:scale(1.03)}
+@media(hover:hover){.card:hover .pic img{transform:scale(1.03)}}
 .tag{position:absolute;left:12px;top:12px;background:#000;border:1px solid var(--fg);font-size:12px;font-weight:600;padding:4px 10px}
 .card h3{font-size:17px;font-weight:600;margin-top:14px}
 .card .row{display:flex;justify-content:space-between;margin-top:2px;color:var(--mute);font-size:15px}
@@ -83,7 +83,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* animation */
-.hero .logo-hero{animation:logoIn .8s var(--ez) both}
+.hero .logo-hero{animation:reveal .9s steps(14,end) both,flick 1.6s linear both,glitch 7s 3s infinite}
+.bar img:hover{animation:glitch .5s}
 .hero p{animation:up .8s .9s both var(--ez)}
 .hero .cta{animation:up .8s 1.1s both var(--ez)}
 @keyframes logoIn{from{opacity:0}to{opacity:1}}
@@ -121,8 +122,8 @@ html::-webkit-scrollbar{display:none}
 #crows{border-bottom:1px solid var(--line)}
 .crow{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:20px;padding:22px 0;border-top:1px solid var(--line);text-align:left;color:#555;transition:color .3s var(--ez)}
 .crow .cn{transition:transform .5s var(--ez);will-change:transform}
-.crow:hover,.crow:focus-visible{color:#fff}
-.crow:hover .cn,.crow:focus-visible .cn{transform:translateX(18px)}
+.crow:focus-visible{color:#fff}@media(hover:hover){.crow:hover{color:#fff}}
+.crow:focus-visible .cn{transform:translateX(18px)}@media(hover:hover){.crow:hover .cn{transform:translateX(18px)}}
 .cn{font-size:clamp(34px,7vw,76px);font-weight:800;letter-spacing:-.02em;line-height:1}
 .cm{font-size:14px;color:var(--mute);white-space:nowrap}
 #shade{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.74);opacity:0;visibility:hidden;transition:opacity .5s var(--ez),visibility 0s .5s;will-change:opacity}
@@ -159,7 +160,7 @@ html::-webkit-scrollbar{display:none}
 .empty .st{color:var(--fg);font-weight:600;font-size:16px;margin-bottom:10px}
 /* framed cards */
 .card{border:1px solid #262626;background:#060606;padding:10px;transition:border-color .3s var(--ez),transform .5s var(--ez)}
-.card:hover{border-color:var(--fg);transform:translateY(-4px)}
+@media(hover:hover){.card:hover{border-color:var(--fg);transform:translateY(-4px)}}
 .card h3{padding:0 4px}
 .card .row{margin-top:10px;padding:12px 4px 4px;border-top:1px solid var(--line)}
 .pic{border-color:#1c1c1c}
@@ -186,6 +187,68 @@ html::-webkit-scrollbar{display:none}
 .gal .pic.cut img{padding:6%}
 .thumbs button.cut{background:radial-gradient(ellipse 80% 65% at 50% 46%,#35353b,#0b0b0c)}
 .thumbs button.cut img{object-fit:contain;padding:7%}
+
+/* v4: prettier cards, phone layout */
+.card{background:#050505}
+.st-on{position:absolute;left:12px;top:12px;z-index:4}
+.st-on .st{background:rgba(0,0,0,.62);border:1px solid #333;border-radius:99px;padding:5px 11px 5px 10px;font-size:12px;color:#fff}
+.off{top:auto;bottom:12px;left:12px}
+.meta{padding:14px 4px 4px}
+.cat{display:block;font-size:11px;font-weight:600;letter-spacing:.16em;color:#6f6f6f;margin-bottom:6px}
+.card h3{padding:0;margin:0;font-size:18px;line-height:1.2}
+.card .row{margin-top:12px;padding:11px 0 0;border-top:1px solid var(--line);font-size:15px;align-items:baseline}
+.nc{font-size:13px;color:var(--mute);white-space:nowrap}
+.thumbs{grid-template-columns:repeat(var(--n,3),1fr)}
+.thumbs.one{display:none}
+.buybar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:16px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}
+.buybar .bp{white-space:nowrap}
+.buybar .bp b{font-size:17px}
+.buybar .btn{flex:1;margin:0;padding:15px 20px}
+@media(pointer:coarse){.dot{width:18px;height:18px}.dot::after{inset:-8px}.sw{gap:14px;padding:12px 8px}}
+@media(max-width:900px){
+  #product{padding:20px 0 112px}
+  .gal{padding:8px}
+  .thumbs{display:flex;overflow-x:auto;gap:8px;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .thumbs::-webkit-scrollbar{display:none}
+  .thumbs button{flex:0 0 72px}
+  .thumbs.one{display:none}
+  .info h1{font-size:26px}
+  .price{font-size:24px}
+  .buybar{display:flex}
+}
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  header{padding-top:env(safe-area-inset-top)}
+  .bar{height:56px}
+  nav .btn{padding:10px 16px}
+  .hero{padding:52px 0 48px}
+  .hero p{font-size:18px;margin-top:24px}
+  .hero .cta{margin-top:28px}
+  .hero .cta .btn{flex:1 1 100%}
+  .grid{gap:16px 10px}
+  .card{padding:6px}
+  .st-on{left:8px;top:8px}
+  .st-on .st{font-size:11px;padding:4px 9px 4px 8px}
+  .off{left:8px;bottom:8px}
+  .sw{right:8px}
+  .meta{padding:10px 3px 3px}
+  .cat{font-size:10px;margin-bottom:4px}
+  .card h3{font-size:15px}
+  .card .row{margin-top:8px;padding-top:8px;font-size:13px;flex-wrap:wrap;gap:2px 8px}
+  .nc{font-size:12px}
+  .crow{padding:18px 0}
+  .chead{padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+  .chead button{padding:12px 18px}
+  .cbody{padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}
+/* v5: stable phone start screen, same logo size as the site, no accidental zoom */
+html,body{touch-action:manipulation}
+body{overflow-x:clip}
+html:has(body.pre){overflow:hidden}
+#start{height:100vh;height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#start img{width:min(520px,calc((100vw - 32px) * .86));max-width:none;transform:none}
+#start .go{white-space:nowrap}
 </style>
 </head>
 <body class="pre">
@@ -259,7 +322,8 @@ html::-webkit-scrollbar{display:none}
       </div>
     </div>
   </div>
-</div></main>
+</div>
+<div class="buybar" id="buybar"><div class="bp" id="bbprice"></div><a class="btn solid" id="order2" href="https://t.me/">Заказать</a></div></main>
 
 <div id="shade"></div>
 <aside id="curtain" role="dialog" aria-modal="true" aria-labelledby="ctitle" aria-hidden="true">
@@ -306,9 +370,11 @@ function statusHTML(p) { return '<span class="st"><i class="' + (p.stock ? "on" 
 function priceHTML(p) { return p.price == null ? "<b>Цена в Telegram</b>" : (p.old ? "<s>" + p.old + "</s>" : "") + "<b>" + p.price + " lei</b>"; }
 function cardHTML(p) {
   const lays = p.colors.map((c, i) => '<img decoding="async" class="lay' + (i ? "" : " on") + '" data-k="' + i + '" src="' + S(c.imgs[0]) + '" alt="' + p.name + ", " + c.n.toLowerCase() + '">').join("");
-  const sw = p.colors.map((c, i) => '<span class="dot' + (i ? "" : " act") + '" data-k="' + i + '" role="button" aria-label="' + c.n + '" style="background:' + c.hex + '"></span>').join("");
+  const many = p.colors.length > 1;
+  const sw = many ? '<div class="sw">' + p.colors.map((c, i) => '<span class="dot' + (i ? "" : " act") + '" data-k="' + i + '" role="button" aria-label="' + c.n + '" style="background:' + c.hex + '"></span>').join("") + '</div>' : "";
   const off = p.old ? '<span class="off">-' + offPct(p) + '%</span>' : "";
-  return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="sw">' + sw + '</div></div><h3>' + p.name + '</h3><div class="row">' + statusHTML(p) + '<span class="pr">' + priceHTML(p) + '</span></div></a>';
+  const n = p.colors.length;
+  return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="st-on">' + statusHTML(p) + '</div>' + sw + '</div><div class="meta"><span class="cat">' + p.cat + '</span><h3>' + p.name + '</h3><div class="row"><span class="pr">' + priceHTML(p) + '</span>' + (many ? '<span class="nc">' + n + (n < 5 ? " цвета" : " цветов") + '</span>' : "") + '</div></div></a>';
 }
 /* цвет меняется только при наведении на кружки сбоку (на телефоне — по касанию) */
 function setLay(pic, k) {
@@ -367,6 +433,8 @@ function render() {
   $("pfact").textContent = P.stock ? "В наличии в Кишинёве" : "Под заказ";
   chips($("sizes"), P.sizes, si, i => { si = i; render(); });
   const t = $("thumbs"); t.innerHTML = "";
+  const tot = P.colors.reduce((a, c) => a + c.imgs.length, 0);
+  t.style.setProperty("--n", Math.min(4, Math.max(3, tot))); t.classList.toggle("one", tot < 2);
   P.colors.forEach((c, k) => c.imgs.forEach((src, j) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = P.cut ? "cut" : ""; b.setAttribute("aria-label", c.n + ", фото " + (j + 1));
@@ -376,8 +444,8 @@ function render() {
     t.appendChild(b);
   }));
   const msg = "Здравствуйте! Хочу заказать: " + P.name + " (" + (P.stock ? "в наличии" : "под заказ") + "): цвет — " + C.n + ", размер — " + P.sizes[si] + (P.price != null ? ", " + P.price + " lei" : "") + ".";
-  const o = $("order");
-  if (TG) { o.href = "https://t.me/" + TG + "?text=" + encodeURIComponent(msg); }
+  const o = $("order"), o2 = $("order2"); $("bbprice").innerHTML = priceHTML(P);
+  if (TG) { o.href = o2.href = "https://t.me/" + TG + "?text=" + encodeURIComponent(msg); }
   else {
     o.href = "https://t.me/";
     o.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(msg); $("note").textContent = "Сообщение скопировано. Вставьте его в Telegram."; };
