@@ -1066,6 +1066,21 @@ img,.pic{backface-visibility:hidden}
   .cm::after{content:none}
   .crow:active{background:none;color:#fff}
 }
+
+/* телефон: «Недавно смотрели» — одна линейка из 4 последних, листается стрелками и свайпом */
+.rwrap{position:relative}
+.rnav{display:none}
+@media(max-width:640px){
+  #home #g-recent.rail{display:flex!important;grid-template-columns:none!important;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0 10px}
+  #g-recent.rail::-webkit-scrollbar{display:none}
+  #home #g-recent.rail .card{flex:0 0 46%;width:46%;max-width:none;scroll-snap-align:start}
+  .rnav{display:flex;position:absolute;top:calc(50% - 56px);z-index:6;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:rgba(0,0,0,.72);border:1px solid #3a3a3a;color:#fff;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+  .rnav[hidden]{display:none}
+  .rnav svg{width:18px;height:18px;display:block}
+  .rnav:active{transform:scale(.92)}
+  .rnav.prev{left:-4px}
+  .rnav.next{right:-4px}
+}
 </style>
 </head>
 <body class="pre">
@@ -1096,7 +1111,7 @@ img,.pic{backface-visibility:hidden}
   </div>
   <div class="wrap rv-inner">
     <div class="head"><h2>Недавно смотрели</h2><p>Вернитесь к тому, что уже смотрели.</p></div>
-    <div class="rail" id="g-recent"></div>
+    <div class="rwrap"><button type="button" class="rnav prev" id="rprev" aria-label="Назад" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail" id="g-recent"></div><button type="button" class="rnav next" id="rnext" aria-label="Вперёд" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
 </section>
 
@@ -1886,6 +1901,24 @@ document.addEventListener("click", e => {
   if (!l) return;
   const g = l.querySelector(".lg"); g.classList.add("jit"); clearTimeout(g._j); g._j = setTimeout(() => g.classList.remove("jit"), 900);
 }, true);
+/* стрелки у «Недавно смотрели» (телефон) */
+(function () {
+  const rail = document.getElementById("g-recent"), pv = document.getElementById("rprev"), nx = document.getElementById("rnext");
+  if (!rail || !pv || !nx) return;
+  const upd = () => {
+    const max = rail.scrollWidth - rail.clientWidth - 2;
+    pv.hidden = rail.scrollLeft <= 2;
+    nx.hidden = rail.scrollLeft >= max || max <= 0;
+  };
+  const step = () => { const c = rail.querySelector(".card"); return c ? c.getBoundingClientRect().width + 10 : rail.clientWidth * .5; };
+  pv.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: "smooth" }));
+  nx.addEventListener("click", () => rail.scrollBy({ left: step(), behavior: "smooth" }));
+  rail.addEventListener("scroll", upd, { passive: true });
+  addEventListener("resize", upd);
+  new MutationObserver(() => { rail.scrollLeft = 0; setTimeout(upd, 60); }).observe(rail, { childList: true });
+  setTimeout(upd, 300);
+})();
+
 </script>
 </body>
 </html>
