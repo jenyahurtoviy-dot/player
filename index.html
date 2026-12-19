@@ -1050,6 +1050,11 @@ const PRODUCTS = [
     colors: [{ n: "Чёрный", hex: "#111111", imgs: ["lbf", "lbb"] }, { n: "Белый", hex: "#f2f2f2", imgs: ["lwf", "lwb"] }] }
 ];
 const offPct = p => Math.round((1 - p.price / p.old) * 100);
+/* ссылка на конкретный цвет: #id~red (старый формат #id~номер тоже работает) */
+const CK = { "Чёрный": "black", "Белый": "white", "Красный": "red", "Синий": "blue", "Розовый": "pink", "Голубой": "lightblue", "Тёмно-синий": "navy", "Серый": "gray", "Молочный": "cream" };
+const ck = (p, i) => (p.colors[i] && CK[p.colors[i].n]) || String(i);
+const colorIdx = (p, k) => { if (k === undefined) return -1; let i = p.colors.findIndex((c, j) => ck(p, j) === k); if (i < 0 && /^\d+$/.test(k) && p.colors[+k]) i = +k; return i; };
+const pHash = (p, i) => "#" + p.id + (p.colors.length > 1 ? "~" + ck(p, i) : "");
 function statusHTML(p) { return '<span class="st"><i class="' + (p.stock ? "on" : "") + '"></i>' + (p.stock ? "В наличии в Кишинёве" : "Под заказ") + '</span>'; }
 function priced(p, i = 0) { return { ...p, price: p.colors[i]?.price ?? p.price }; }
 function priceHTML(p) { return p.price == null ? "<b>Цена в Telegram</b>" : (p.old ? "<s>" + p.old + "</s>" : "") + "<b>" + p.price + " lei</b>"; }
@@ -1082,8 +1087,8 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   const pic = d.closest(".pic"); pic.dataset.sel = d.dataset.k; setLay(pic, +d.dataset.k);
   const card = pic.closest(".card");
-  const p = card && PRODUCTS.find(x => x.id === card.getAttribute("href").slice(1));
-  if (p) card.querySelector(".pr").innerHTML = priceHTML(priced(p, +d.dataset.k));
+  const p = card && PRODUCTS.find(x => x.id === card.getAttribute("href").slice(1).split("~")[0]);
+  if (p) { card.querySelector(".pr").innerHTML = priceHTML(priced(p, +d.dataset.k)); card.setAttribute("href", pHash(p, +d.dataset.k)); }
 }, true);
 let cur = PRODUCTS[0], ci = 0, ii = 0, si = 0;
 const $ = id => document.getElementById(id);
@@ -1110,6 +1115,7 @@ function render() {
   $("plead").textContent = P.lead;
   document.title = P.name + " — PLAYER.";
   $("cname").textContent = C.n;
+  try { const nh = pHash(P, ci); if (location.hash !== nh) history.replaceState(history.state, "", location.pathname + location.search + nh); } catch (e) {}
   $("sname").textContent = P.sizes[si];
   const cb = $("colors"); cb.className = "swatches";
   const hasColorChoice = P.colors.length > 1;
@@ -1158,7 +1164,7 @@ function route() {
   $("product").style.display = p ? "block" : "none";
   document.body.dataset.view = p ? "product" : cm ? "cat" : "home";
   if (p) requestAnimationFrame(setBB);
-  if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } if (hk !== undefined && p.colors[+hk]) { ci = +hk; ii = 0; } render(); hardTop(); setTimeout(() => { if (cur === p) renderSimilar(p); trackView(p.id); }, 500); }
+  if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } { const ki = colorIdx(p, hk); if (ki >= 0) { ci = ki; ii = 0; } } render(); hardTop(); setTimeout(() => { if (cur === p) renderSimilar(p); trackView(p.id); }, 500); }
   else if (cm) { hardTop(); }
   else if (h) { try { const el = document.querySelector(h); if (el) el.scrollIntoView(); } catch (e) {} }
   else hardTop();
@@ -1510,8 +1516,8 @@ function paintCart() {
     const p = lineProd(x), col = lineColor(p, x), pr = linePrice(x);
     if (pr == null) unknown = true; else total += pr * x.q;
     const sizes = p.sizes.map(z => '<button type="button" data-a="size" data-i="' + i + '" data-s="' + z + '" aria-pressed="' + (z === x.s) + '">' + z + '</button>').join("");
-    return '<div class="ci"><a class="th" href="#' + p.id + '" data-a="open"><img alt="" src="' + S(col.imgs[0]) + '"></a><div>'
-      + '<a class="nm" href="#' + p.id + '" data-a="open">' + p.name + '</a>'
+    return '<div class="ci"><a class="th" href="' + pHash(p, p.colors[x.c] ? x.c : 0) + '" data-a="open"><img alt="" src="' + S(col.imgs[0]) + '"></a><div>'
+      + '<a class="nm" href="' + pHash(p, p.colors[x.c] ? x.c : 0) + '" data-a="open">' + p.name + '</a>'
       + '<div class="sub">' + col.n + ' · ' + (p.stock ? "В наличии" : "Под заказ") + '</div>'
       + '<div class="cs" aria-label="Размер">' + sizes + '</div>'
       + '<div class="cb"><div class="qty"><button type="button" data-a="minus" data-i="' + i + '" aria-label="Меньше">−</button><span>' + x.q + '</span><button type="button" data-a="plus" data-i="' + i + '" aria-label="Больше">+</button></div>'
@@ -1548,7 +1554,7 @@ document.addEventListener("click", e => {
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
   const card = b.closest(".card");
-  const p = card && PRODUCTS.find(x => x.id === card.getAttribute("href").slice(1));
+  const p = card && PRODUCTS.find(x => x.id === card.getAttribute("href").slice(1).split("~")[0]);
   if (!p) return;
   const pic = card.querySelector(".pic");
   addToCart(p.id, b.dataset.s, +(pic && pic.dataset.sel || 0));
