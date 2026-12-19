@@ -884,6 +884,9 @@ nav a.tgbtn::after,nav a.tgbtn:hover::after{content:none!important;display:none!
 @media(max-width:640px){nav a.tgbtn{display:inline-flex!important}}
 </style>
 <style>
+@media(hover:none){.btn.line:hover,.btn.solid:hover{background:inherit;color:inherit}.btn.line:hover{background:transparent;color:#fff}.btn.solid:hover{background:#fff;color:#000}}
+#addcart:focus,#shareprod:focus,#copyprod:focus{outline:none}
+#addcart:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #note{display:none!important}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
@@ -1094,7 +1097,7 @@ const PRODUCTS = [
   { id: "hoodie", cat: "JACKETS", alsoIn: ["HOODIES"], name: "Fur Jacket", price: 600, old: null, stock: false, cut: false,
     title: "Fur-Trim Zip Jacket",
     lead: "Худи на молнии с меховой отделкой капюшона и принтом на груди и плече. Свободный крой, два кармана.",
-    sizes: ["M","L","XL","XXL","XXXL"],
+    sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Чёрный", hex: "#111111", imgs: [0] }, { n: "Тёмно-синий", hex: "#1c2a52", imgs: [1] }, { n: "Серый", hex: "#b9b9b9", imgs: [2] }] },
   { id: "what-tee", cat: "T-SHIRTS", name: "What?! Tee", price: 300, old: null, stock: false, cut: false,
     title: "What?! Graphic T-Shirt",
@@ -1104,7 +1107,7 @@ const PRODUCTS = [
   { id: "angel-jeans", cat: "JEANS", name: "Angel Wings Jeans", price: 650, old: null, stock: false, cut: false,
     title: "Angel Wings Jeans",
     lead: "Свободные чёрные джинсы с эффектом потёртости и крупным принтом крыльев на спине. Широкий крой, пять карманов.",
-    sizes: ["M","L","XL"],
+    sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Чёрный", hex: "#161616", imgs: ["jb", "jf"] }] },
   { id: "sakura-jeans", cat: "JEANS", name: "Sakura Jeans", price: 650, old: null, stock: false, cut: false,
     title: "Sakura Embroidered Jeans",
@@ -1114,17 +1117,17 @@ const PRODUCTS = [
   { id: "uniform-pants", cat: "PANTS", name: "Fur Pants", price: 600, old: null, stock: false, cut: false,
     title: "Fur-Trim Track Pants",
     lead: "Тёплые спортивные штаны молочного цвета с принтом и меховой отделкой по низу штанин. Свободный крой, шнурок на поясе.",
-    sizes: ["L"],
+    sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Молочный", hex: "#e4e0d6", imgs: ["up"] }] },
   { id: "blossom-jacket", cat: "JACKETS", name: "Sakura Jacket", price: 700, old: null, stock: false, cut: false,
     title: "Sakura Embroidered Jacket",
     lead: "Чёрная куртка со стойкой, застёжками-узлами в восточном стиле и вышивкой цветущей ветки на груди. Манжеты и пояс на резинке.",
-    sizes: ["L"],
+    sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Чёрный", hex: "#111111", imgs: ["bj"] }] },
   { id: "made-heaven", cat: "LONGSLEEVES", name: "Made Heaven Longsleeve", price: 400, old: null, stock: false, cut: false,
     title: "Made Heaven Longsleeve",
     lead: "Свободный лонгслив с крупным графичным принтом на груди и каллиграфией по рукавам. Два цвета: чёрный и белый.",
-    sizes: ["M","L","XL"],
+    sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Чёрный", hex: "#111111", imgs: ["lbf", "lbb"] }, { n: "Белый", hex: "#f2f2f2", imgs: ["lwf", "lwb"] }] }
 ];
 const offPct = p => Math.round((1 - p.price / p.old) * 100);
@@ -1211,7 +1214,7 @@ function render() {
   $("pst").innerHTML = statusHTML(P);
   $("pprice").innerHTML = priceHTML(priced(P, ci)) + (P.old ? '<span class="off2">-' + offPct(P) + '%</span>' : "");
   $("pfact").textContent = P.stock ? "В наличии в Кишинёве" : "Под заказ";
-  $("addcart").onclick = () => { addToCart(P.id, P.sizes[si], ci); const a = $("addcart"); a.textContent = "Добавлено ✓"; clearTimeout(a._t); a._t = setTimeout(() => { a.textContent = "Добавить в корзину"; }, 1400); };
+  $("addcart").onclick = () => { addToCart(P.id, P.sizes[si], ci); const a = $("addcart"); a.textContent = "Добавлено"; a.blur(); clearTimeout(a._t); a._t = setTimeout(() => { a.textContent = "Добавить в корзину"; }, 1400); };
   chips($("sizes"), P.sizes, si, i => { si = i; render(); });
   const totalPhotos = C.imgs.length;
   ["photo-prev", "photo-next"].forEach(id => { $(id).hidden = totalPhotos < 2; });
