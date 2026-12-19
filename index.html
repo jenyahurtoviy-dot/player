@@ -717,6 +717,18 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
  .card .meta{padding:10px 2px 0}
  .card .row{margin-top:6px}
 }
+
+/* меньше пустоты внизу страниц */
+#product{padding-bottom:0!important}
+#product #similar{padding:36px 0 44px;margin-top:36px;border-bottom:0}
+#catpage section:first-child{padding:32px 0 36px;border-bottom:0}
+#catpage #also{padding:36px 0 44px;border-bottom:0}
+footer{padding-top:24px}
+@media(max-width:900px){
+  #product #similar{padding:28px 0 calc(88px + env(safe-area-inset-bottom));margin-top:28px}
+  #catpage section:first-child{padding:24px 0 28px}
+  #catpage #also{padding:28px 0 36px}
+}
 </style>
 </head>
 <body class="pre">
