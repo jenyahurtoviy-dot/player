@@ -731,6 +731,7 @@ footer .flinks{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
 footer .flinks a{color:#bdbdbd;transition:color .25s var(--ez)}
 @media(hover:hover){footer .flinks a:hover{color:#fff}}
 footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top:14px}
+@media(max-width:900px){footer .fl,footer .flinks{display:none}footer{padding:22px 0 calc(20px + env(safe-area-inset-bottom))}footer .fcopy{border-top:0;padding-top:0;text-align:center}}
 @media(min-width:901px){footer .wrap.fcol{grid-template-columns:1fr auto;align-items:center}footer .fcopy{grid-column:1/-1}}
 @media(max-width:900px){
   #product #similar{padding:28px 0 calc(var(--bb,76px) + 14px);margin-top:28px}
