@@ -785,32 +785,20 @@ footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top
 .szc-note{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.5}
 
 
-/* корзина на телефоне — отдельная страница (#cart), как категории */
+/* корзина на телефоне: полноэкранная страница поверх сайта, въезжает справа; сам сайт под ней не трогаем */
 #cart .cx .mb{display:none}
+body.cartopen #toast{opacity:0!important;visibility:hidden!important;transition:none!important;pointer-events:none}
 @media(max-width:640px){
-  #cshade{display:none}
-  body.cartview #home,body.cartview #catpage,body.cartview #product,body.cartview footer,body.cartview .buybar,body.cartview #toast{display:none!important}
-  body.cartview #cart{position:static;width:auto;min-height:calc(100vh - 70px);border:0;transform:none;visibility:visible;transition:none}
-  body.cartview #clines{overflow:visible;flex:1 0 auto}
-  body.cartview #cfoot{position:sticky;bottom:0;z-index:5}
-  #cart .ch{flex-direction:column;align-items:flex-start;gap:14px;padding:24px 20px 18px}
-  #cart .ch{text-align:left!important;align-items:flex-start!important}
-  #cart .ch>*{align-self:flex-start!important;text-align:left!important}
-  #cart .cx{order:-1;padding:0;font-size:15px}
+  #cart{width:100%;border-left:0;height:100%;transform:translate3d(100%,0,0);will-change:transform;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
+  body.cartopen #cart{transform:none;transition-delay:0s}
+  #cshade{background:#000;transition:opacity .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
+  #cart .ch{justify-content:flex-start!important;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;flex:0 0 auto}
+  #cart .cx{order:-1;padding:8px 6px 8px 0;font-size:15px;color:#fff}
   #cart .cx .dk{display:none}
   #cart .cx .mb{display:inline}
-  #cart .ch h2{font-size:34px}
-  #cart .ch h2 small{font-size:15px}
+  #cart .ch h2{font-size:22px;margin:0!important;text-align:left!important}
+  #clines{-webkit-overflow-scrolling:touch}
 }
-
-@keyframes cartFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes cartFadeBack{from{opacity:0}to{opacity:1}}
-@media(max-width:640px){
-  body.cartview #cart{animation:cartFade .38s cubic-bezier(.22,.8,.3,1) both}
-  body.cartview.cartout #cart{animation:none;opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease}
-  body.pgfade #home,body.pgfade #catpage,body.pgfade #product{animation:cartFadeBack .35s ease both}
-}
-@media(prefers-reduced-motion:reduce){body.cartview #cart,body.pgfade #home,body.pgfade #catpage,body.pgfade #product{animation:none!important}}
 /* кнопка корзины в шапке */
 .cartbtn{position:relative;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);padding:9px 14px;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;transition:border-color .25s var(--ez),background .25s var(--ez)}
 @media(hover:hover){.cartbtn:hover{border-color:#fff}}
@@ -1403,13 +1391,12 @@ function restoreY(y) {
 }
 function route() {
   const h = location.hash;
-  if (isMob() && h === "#cart") { showCartPage(); return; }
-  if (document.body.classList.contains("cartview")) {
+  if (isMob() && h === "#cart") { openCartUI(); return; }
+  if (isMob() && document.body.classList.contains("cartopen")) {
     const _id = h.slice(1).split("~")[0], _p = PRODUCTS.find(x => x.id === _id);
     const _k = _p ? "p:" + _p.id : h.indexOf("#cat-") === 0 ? "c:" + decodeURIComponent(h.slice(5)) : "h";
-    const same = _k === lastKey && (_k !== "h" || !h);
-    if (same) { leaveCart(); return; }
-    hideCartPage(); fadeBack();
+    closeCartUI();
+    if (_k === lastKey && (_k !== "h" || !h)) return; /* вернулись туда же, откуда открыли корзину — страницу не трогаем */
   }
   const [hid, hk] = h.slice(1).split("~");
   const p = PRODUCTS.find(x => x.id === hid);
@@ -1758,37 +1745,21 @@ function addToCart(id, size, c, quiet) {
   if (!quiet) toast(p.name + " · " + size + " — в корзине", { cart: true });
 }
 function isMob() { return matchMedia("(max-width:640px)").matches; }
-let cartY = 0, cartPushed = false;
-function showCartPage() {
-  clearTimeout(cartT); document.body.classList.remove("cartout");
-  paintCart();
-  document.body.classList.add("cartview");
-  $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show");
-  hardTop();
-}
-function hideCartPage() { clearTimeout(cartT); document.body.classList.remove("cartview", "cartout"); $("cart").setAttribute("aria-hidden", "true"); }
-let cartT = 0, fadeT = 0;
-function fadeBack() { const b = document.body; b.classList.add("pgfade"); clearTimeout(fadeT); fadeT = setTimeout(() => b.classList.remove("pgfade"), 380); }
-function scrollNow(y) { try { SM.run = false; SM.cur = SM.tgt = y; SM.set = -1; } catch (e) {} window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
-function leaveCart() {
-  const b = document.body; if (b.classList.contains("cartout")) return;
-  b.classList.add("cartout");
-  clearTimeout(cartT);
-  cartT = setTimeout(() => { hideCartPage(); scrollNow(cartY); fadeBack(); }, 230);
-}
+let cartPushed = false;
+function openCartUI() { paintCart(); document.body.classList.add("cartopen"); $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show"); }
 function openCart() {
-  if (isMob()) {
-    if (document.body.classList.contains("cartview") && !document.body.classList.contains("cartout")) return;
-    cartY = window.scrollY; cartPushed = true; location.hash = "cart"; return;
-  }
-  paintCart(); document.body.classList.add("cartopen"); $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show"); }
+  if (isMob()) { if (document.body.classList.contains("cartopen")) return; cartPushed = true; location.hash = "cart"; return; }
+  openCartUI();
+}
+function closeCartUI() { if (!document.body.classList.contains("cartopen")) return; document.body.classList.remove("cartopen"); $("cart").setAttribute("aria-hidden", "true"); }
 function closeCart() {
-  if (isMob() && document.body.classList.contains("cartview")) {
+  if (isMob() && document.body.classList.contains("cartopen")) {
     if (cartPushed) { cartPushed = false; history.back(); }
-    else { history.pushState(null, "", location.pathname + location.search); route(); }
+    else { closeCartUI(); history.replaceState(null, "", location.pathname + location.search); }
     return;
   }
-  if (!document.body.classList.contains("cartopen")) return; document.body.classList.remove("cartopen"); $("cart").setAttribute("aria-hidden", "true"); }
+  closeCartUI();
+}
 function mergeLines() {
   const out = [];
   CART.forEach(x => { const f = out.find(y => y.id === x.id && y.s === x.s && y.c === x.c); if (f) f.q += x.q; else out.push(x); });
