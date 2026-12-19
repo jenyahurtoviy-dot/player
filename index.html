@@ -1088,6 +1088,18 @@ img,.pic{backface-visibility:hidden}
   #home #g-recent.rail .card{scroll-snap-align:none!important;margin-right:0}
   #home #g-recent.rail::after{content:none!important}
 }
+
+/* стрелки «Недавно смотрели» — справа от текста заголовка, аккуратные */
+.rarr{display:none}
+@media(max-width:640px){
+  #recent .rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  #recent .rhead .ht{min-width:0}
+  #recent .rarr{display:flex;gap:8px;flex:0 0 auto;padding-bottom:2px}
+  #recent .rnav{position:static;display:flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:transparent;border:1px solid #4a4a4a;color:#fff;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,opacity .2s,border-color .2s}
+  #recent .rnav svg{width:16px;height:16px;display:block}
+  #recent .rnav:active:not(:disabled){background:#fff;color:#000;transform:scale(.94)}
+  #recent .rnav:disabled{opacity:.3;cursor:default}
+}
 </style>
 </head>
 <body class="pre">
@@ -1117,8 +1129,8 @@ img,.pic{backface-visibility:hidden}
     </video>
   </div>
   <div class="wrap rv-inner">
-    <div class="head"><h2>Недавно смотрели</h2><p>Вернитесь к тому, что уже смотрели.</p></div>
-    <div class="rwrap"><button type="button" class="rnav prev" id="rprev" aria-label="Назад" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail" id="g-recent"></div><button type="button" class="rnav next" id="rnext" aria-label="Вперёд" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="head rhead"><div class="ht"><h2>Недавно смотрели</h2><p>Вернитесь к тому, что уже смотрели.</p></div><div class="rarr"><button type="button" class="rnav prev" id="rprev" aria-label="Назад" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="rnav next" id="rnext" aria-label="Вперёд" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <div class="rail" id="g-recent"></div>
   </div>
 </section>
 
@@ -1916,8 +1928,8 @@ document.addEventListener("click", e => {
   let rt = 0, touching = false;
   const upd = () => {
     const m = maxLeft();
-    pv.hidden = rail.scrollLeft <= 2;
-    nx.hidden = m <= 2 || rail.scrollLeft >= m - 2;
+    pv.disabled = rail.scrollLeft <= 2;
+    nx.disabled = m <= 2 || rail.scrollLeft >= m - 2;
   };
   const arm = () => {
     clearTimeout(rt);
