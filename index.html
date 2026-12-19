@@ -1026,16 +1026,14 @@ img,.pic{backface-visibility:hidden}
 }
 </style>
 <style>
-/* каталог на телефоне: названия разделов яркие и крупные, не сливаются с остальным */
+/* каталог на телефоне — точно как на компьютере: серые крупные названия, подпись внизу справа */
 @media(max-width:820px),(hover:none){
-  .crow{color:#fff;padding:20px 0;border-top:1px solid #2c2c2c;align-items:center}
-  .cn{font-size:clamp(30px,9.4vw,64px);letter-spacing:-.035em;min-width:0}
-  .cm{flex:0 0 auto}
-  .cm::after{font-size:20px}
-  .cm{font-size:13px;color:#cfcfcf;font-weight:700;display:flex;align-items:center;gap:10px}
-  .cm::after{content:"→";font-size:22px;font-weight:400;color:#fff}
-  .crow:active{background:#111}
-  #crows{border-bottom:1px solid #2c2c2c}
+  .crow{color:#555;padding:18px 0;border-top:1px solid #1a1a1a;align-items:baseline}
+  #crows{border-bottom:1px solid #1a1a1a}
+  .cn{font-size:clamp(30px,10.2vw,64px);letter-spacing:-.03em;min-width:0}
+  .cm{font-size:13px;color:#6a6a6a;font-weight:700;display:block;flex:0 0 auto}
+  .cm::after{content:none}
+  .crow:active{background:none;color:#fff}
 }
 </style>
 </head>
