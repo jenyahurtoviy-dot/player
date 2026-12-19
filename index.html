@@ -683,6 +683,13 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
 #product.pg-in .back{animation:softIn .7s var(--ez) backwards}
 #product.pg-in .info>*{animation-name:infoIn;animation-duration:.9s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 #similar .head{transition:none}
+/* телефон: без заставки «PRESS START» и без ползунка справа */
+@media (max-width:1024px),(pointer:coarse),(hover:none){
+  #start,#xp{display:none!important}
+  body.pre main,body.pre header,body.pre footer{opacity:1!important;pointer-events:auto!important}
+  body.pre .hero .logo-hero,body.pre .hero p,body.pre .hero .cta{opacity:1!important}
+  html:has(body.pre){overflow:auto}
+}
 /* цена: Arial Black, жирно и строго */
 .pr b,.rail .card .pr b,.card .pr b,.price,.price b,#product .price,#product .price b,.buybar .bp b,#product .buybar .bp b{font-family:"Arial Black","Arial Bold",Arial,Helvetica,sans-serif!important;font-weight:900!important;letter-spacing:-.01em!important;text-transform:uppercase;font-synthesis:none}
 .card .pr b{font-size:17px!important}
@@ -691,6 +698,12 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
 .buybar .bp b,#product .buybar .bp b{font-size:18px!important}
 @media(max-width:640px){.card .pr b{font-size:14px!important}#product .price,#product .price b{font-size:26px!important}.buybar .bp b,#product .buybar .bp b{font-size:16px!important}}
 #catpage section{padding:40px 0 80px}
+#also{padding:48px 0 100px;border-top:1px solid #1a1a1a}
+#also .head h2{font-size:clamp(24px,4vw,40px)}
+#also .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px}
+#also .card{max-width:none}
+@media(max-width:900px){#also .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px}}
+#g-also .card.rv.in{animation-delay:calc(var(--i,0)*.09s)}
 #similar{padding:48px 0 120px;border-top:1px solid #1a1a1a;margin-top:48px}
 #similar .head h2{font-size:clamp(24px,4vw,40px)}
 #similar .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px}
@@ -805,6 +818,10 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
   <a class="back" href="#categories">← Каталог</a>
   <div class="head"><h2 id="cptitle"></h2><p id="cpsub"></p></div>
   <div id="cpbody"></div>
+</div></section>
+<section id="also"><div class="wrap">
+  <div class="head"><h2>Вам также может понравиться</h2></div>
+  <div class="grid" id="g-also"></div>
 </div></section></main>
 
 <div id="shade"></div>
@@ -963,7 +980,7 @@ function route() {
 
 /* skip splash on phone */
 (function () {
-  const phone = matchMedia("(max-width:900px)").matches || matchMedia("(pointer:coarse)").matches;
+  const phone = matchMedia("(max-width:1024px)").matches || matchMedia("(pointer:coarse)").matches || matchMedia("(hover:none)").matches;
   if (phone && document.body.classList.contains("pre")) {
     document.body.classList.remove("pre");
     const st = document.getElementById("start");
@@ -1140,11 +1157,22 @@ function renderSimilar(p) {
   staggerIdx($("g-similar"));
   if (simIO) $("g-similar").querySelectorAll(".card").forEach(c => { c.classList.add("rv"); simIO.observe(c); });
 }
+function renderAlso(c) {
+  const rest = PRODUCTS.filter(x => x.cat !== c);
+  const pool = rest.length ? rest : [];
+  const list = pool.slice(0, 4);
+  const sec = $("also");
+  sec.style.display = list.length ? "" : "none";
+  $("g-also").innerHTML = list.map(cardHTML).join("");
+  staggerIdx($("g-also"));
+  if (simIO) $("g-also").querySelectorAll(".card").forEach(x => { x.classList.add("rv"); simIO.observe(x); });
+}
 function showCat(c) {
   const list = PRODUCTS.filter(p => p.cat === c);
   $("cptitle").textContent = c;
   $("cpsub").textContent = list.length ? list.length + (list.length === 1 ? " модель" : list.length < 5 ? " модели" : " моделей") : "";
   document.title = c + " — PLAYER.";
+  renderAlso(c);
   setTimeout(() => staggerIdx($("cpbody")), 0);
   $("cpbody").innerHTML = list.length ? '<div class="grid stag">' + list.map(cardHTML).join("") + '</div>'
     : '<div class="cempty"><p>В этом разделе пока пусто. Новинки сначала выкладываем в Telegram.</p><a class="btn line" href="https://t.me/' + TG_CH + '">Telegram-канал</a></div>';
