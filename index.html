@@ -1270,7 +1270,7 @@ function cardHTML(p) {
   const sw = many ? '<div class="sw">' + p.colors.map((c, i) => '<span class="dot' + (i ? "" : " act") + '" data-k="' + i + '" role="button" aria-label="' + c.n + '" style="background:' + c.hex + '"></span>').join("") + '</div>' : "";
   const off = p.old ? '<span class="off">-' + offPct(p) + '%</span>' : "";
   const n = p.colors.length;
-  return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="st-on">' + statusHTML(p) + '</div><span class="shr" role="button" tabindex="0" aria-label="Поделиться: ' + p.name + '" title="Поделиться">'+SHARE_SVG+'</span>' + sw + '</div><div class="meta"><span class="cat">' + p.cat + '</span><h3>' + p.name + '</h3><div class="row"><span class="pr">' + priceHTML(priced(p)) + '</span>' + (many ? '<span class="nc">' + n + (n < 5 ? " цвета" : " цветов") + '</span>' : "") + '</div></div>' + qsHTML(p) + '</a>';
+  return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="st-on">' + statusHTML(p) + '</div>' + sw + '</div><div class="meta"><span class="cat">' + p.cat + '</span><h3>' + p.name + '</h3><div class="row"><span class="pr">' + priceHTML(priced(p)) + '</span>' + (many ? '<span class="nc">' + n + (n < 5 ? " цвета" : " цветов") + '</span>' : "") + '</div></div>' + qsHTML(p) + '</a>';
 }
 function qsHTML(p) { return '<div class="qs">' + p.sizes.map(z => '<span class="qb">' + z + '</span>').join("") + '</div>'; }
 /* цвет меняется только при наведении на кружки сбоку (на телефоне — по касанию) */
