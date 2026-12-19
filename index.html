@@ -761,13 +761,28 @@ footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top
 .stag .card{animation:rise .8s var(--ez) backwards;animation-delay:calc(var(--i,0)*.06s)}
 .card.rv.in,#g-similar .card.rv.in,#g-also .card.rv.in{animation:rise 1s var(--ez) backwards;animation-delay:var(--d,0s)}
 
-/* быстрые размеры под карточкой */
+/* размеры под карточкой — только информация */
 .qs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 .qs .ql{flex:0 0 100%;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.qb{min-width:34px;height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #333;color:#d8d8d8;font-size:12px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .1s,color .1s,border-color .1s}
-@media(hover:hover) and (pointer:fine){.qb:hover{background:#fff;color:#000;border-color:#fff}}
-.qb:active{transform:scale(.94)}
+.qb{min-width:34px;height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2a2a2a;color:#9a9a9a;font-size:12px;font-weight:700;cursor:inherit;user-select:none;-webkit-user-select:none;pointer-events:none}
 @media(max-width:640px){.qs{margin-top:8px;gap:5px}.qb{min-width:30px;height:28px;padding:0 6px}}
+
+
+/* таблица размеров на странице товара */
+.szc{margin:-12px 0 24px}
+.szc summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg);padding:6px 0;border-bottom:1px solid #444;user-select:none;-webkit-user-select:none}
+.szc summary::-webkit-details-marker{display:none}
+.szc summary::after{content:"+";font-weight:400;font-size:18px;line-height:1;color:var(--mute)}
+.szc[open] summary::after{content:"–"}
+.szc-body{margin-top:14px;overflow-x:auto}
+.szc table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+.szc th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:8px 6px;border-bottom:1px solid #2a2a2a;white-space:nowrap}
+.szc td{padding:11px 6px;border-bottom:1px solid #1a1a1a;white-space:nowrap;color:#cfcfcf}
+.szc td:first-child,.szc th:first-child{text-align:left;padding-left:4px}
+.szc td:first-child{font-weight:800;color:#fff}
+.szc tr.on td{background:#fff;color:#000}
+.szc tr.on td:first-child{color:#000}
+.szc-note{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.5}
 
 /* кнопка корзины в шапке */
 .cartbtn{position:relative;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);padding:9px 14px;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;transition:border-color .25s var(--ez),background .25s var(--ez)}
@@ -811,6 +826,7 @@ body.cartopen{overflow:hidden}
 #cfoot .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;color:var(--mute);font-size:14px}
 #cfoot .tot b{font-family:"Arial Black","Arial Bold",Arial,sans-serif;font-weight:900;font-size:24px;color:#fff;text-transform:uppercase}
 #cfoot .btn{display:block;width:100%}
+#product .note:empty{display:none}
 #cfoot .note2{margin-top:10px;font-size:12px;color:var(--mute);text-align:center}
 #cfoot .clr{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font:600 12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cempty2{padding:56px 24px;text-align:center;color:var(--mute);display:grid;gap:20px;justify-items:center}
@@ -1114,10 +1130,11 @@ img,.pic{backface-visibility:hidden}
       <div class="sizes" id="colors"></div>
       <div class="lbl">Размер: <b id="sname"></b></div>
       <div class="sizes" id="sizes"></div>
+      <details class="szc" id="szc"><summary>Таблица размеров</summary><div class="szc-body" id="szcbody"></div></details>
       <a class="btn solid" id="order" href="https://t.me/font1zadmi">Заказать в Telegram</a>
       <button type="button" class="btn line" id="addcart">Добавить в корзину</button>
       <div class="shrow"><button type="button" class="btn line shbtn" id="shareprod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button><button type="button" class="btn line cpbtn" id="copyprod" aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></div>
-      <p class="note" id="note">Откроется Telegram с готовым сообщением.</p>
+      <p class="note" id="note"></p>
       <div class="facts">
         <div><span>Наличие</span><em id="pfact" style="font-style:normal"></em></div>
         <div><span>Срок</span>2–4 недели</div>
@@ -1240,7 +1257,7 @@ function cardHTML(p) {
   const n = p.colors.length;
   return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="st-on">' + statusHTML(p) + '</div><span class="shr" role="button" tabindex="0" aria-label="Поделиться: ' + p.name + '" title="Поделиться">'+SHARE_SVG+'</span>' + sw + '</div><div class="meta"><span class="cat">' + p.cat + '</span><h3>' + p.name + '</h3><div class="row"><span class="pr">' + priceHTML(priced(p)) + '</span>' + (many ? '<span class="nc">' + n + (n < 5 ? " цвета" : " цветов") + '</span>' : "") + '</div></div>' + qsHTML(p) + '</a>';
 }
-function qsHTML(p) { return '<div class="qs">' + p.sizes.map(z => '<span class="qb" role="button" data-s="' + z + '" aria-label="В корзину, размер ' + z + '">' + z + '</span>').join("") + '</div>'; }
+function qsHTML(p) { return '<div class="qs">' + p.sizes.map(z => '<span class="qb">' + z + '</span>').join("") + '</div>'; }
 /* цвет меняется только при наведении на кружки сбоку (на телефоне — по касанию) */
 function setLay(pic, k) {
   pic.querySelectorAll(".lay").forEach(l => l.classList.toggle("on", +l.dataset.k === k));
@@ -1309,6 +1326,7 @@ function render() {
   $("pfact").textContent = P.stock ? "В наличии в Кишинёве" : "Под заказ";
   $("addcart").onclick = () => { const a = $("addcart"); if (addToCart(P.id, P.sizes[si], ci) === false) return; a.textContent = "Добавлено"; a.classList.add("done"); a.blur(); clearTimeout(a._t); a._t = setTimeout(() => { a.textContent = "Добавить в корзину"; a.classList.remove("done"); }, 1400); };
   chips($("sizes"), P.sizes, si, i => { si = i; render(); });
+  renderSizeChart(P, P.sizes[si]);
   const totalPhotos = C.imgs.length;
   ["photo-prev", "photo-next"].forEach(id => { $(id).hidden = totalPhotos < 2; });
   $("photo-prev").onclick = e => { e.stopPropagation(); ii = (ii - 1 + totalPhotos) % totalPhotos; render(); };
@@ -1318,8 +1336,34 @@ function render() {
   if (TG) { o.href = o2.href = "https://t.me/" + TG + "?text=" + encodeURIComponent(msg); }
   else {
     o.href = "https://t.me/";
-    o.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(msg); $("note").textContent = "Сообщение скопировано. Вставьте его в Telegram."; };
+    o.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(msg); };
   }
+}
+
+/* таблицы размеров (замеры тела, см). Ключ — id товара; чтобы поменять местами — просто поменяйте ключи */
+const MEN_TOP = { cols: ["Грудь", "Талия", "Рост"], rows: [["S","92–96","78–82","170–175"],["M","96–100","82–86","175–180"],["L","100–105","86–91","180–185"],["XL","105–110","91–96","185–190"],["XXL","110–115","96–102","185–190"]] };
+const MEN_PANTS = { cols: ["Талия", "Бёдра", "Рост"], rows: [["S","78–82","94–98","170–175"],["M","82–86","98–102","175–180"],["L","86–91","102–107","180–185"],["XL","91–96","107–112","185–190"],["XXL","96–102","112–118","185–190"]] };
+const WOMEN_TOP = { cols: ["EU", "Грудь", "Талия", "Бёдра", "Рост"], rows: [["XS","34","82–86","62–66","87–91","160–165"],["S","36","86–90","66–70","91–95","165–170"],["M","38","90–94","70–74","95–99","170–175"],["L","40/42","95–101","75–81","100–106","175–180"],["XL","44","101–107","81–87","106–112","175–180"],["XXL","46","107–113","87–93","112–118","180–185"]] };
+const WOMEN_PANTS = { cols: ["EU", "Талия", "Бёдра", "Рост"], rows: [["XS","34","62–66","87–91","160–165"],["S","36","66–70","91–95","165–170"],["M","38","70–74","95–99","170–175"],["L","40/42","75–81","100–106","175–180"],["XL","44","81–87","106–112","175–180"],["XXL","46","87–93","112–118","180–185"]] };
+const JEANS_NUM = { cols: ["Талия", "Бёдра"], rows: [["30","75–78","91–93"],["32","81–83","96–99"],["34","85–87","101–103"],["36","90–94","106–110"],["38","94–98","110–114"],["40","99–103","115–119"]] };
+const SIZE_CHARTS = {
+  "what-tee": MEN_TOP,
+  "made-heaven": MEN_TOP,
+  "uniform-pants": MEN_PANTS,
+  "angel-jeans": JEANS_NUM,
+  "sakura-jeans": WOMEN_PANTS,
+  "blossom-jacket": WOMEN_TOP,
+  "hoodie": { cols: ["Грудь", "Талия", "Бёдра", "Рост"], rows: WOMEN_TOP.rows.map(r => [r[0], r[2], r[3], r[4], r[5]]) }
+};
+function renderSizeChart(P, cur) {
+  const box = $("szc"), body = $("szcbody"), ch = SIZE_CHARTS[P.id];
+  if (!ch) { box.hidden = true; return; }
+  box.hidden = false;
+  const names = ch.rows.map(r => r[0]);
+  const rows = P.sizes.some(z => names.includes(z)) ? ch.rows.filter(r => P.sizes.includes(r[0])) : ch.rows;
+  body.innerHTML = '<table><thead><tr><th>Размер</th>' + ch.cols.map(c => '<th>' + c + '</th>').join("") + '</tr></thead><tbody>'
+    + rows.map(r => '<tr' + (r[0] === cur ? ' class="on"' : '') + '>' + r.map(c => '<td>' + c + '</td>').join("") + '</tr>').join("")
+    + '</tbody></table><p class="szc-note">Замеры тела в сантиметрах.</p>';
 }
 let lastKey = "", bigTk = 0;
 function setBB() { const b = $("buybar"); if (b && b.offsetHeight) document.documentElement.style.setProperty("--bb", b.offsetHeight + "px"); }
@@ -1339,6 +1383,7 @@ function route() {
   $("catpage").style.display = (cm && !p) ? "block" : "none";
   if (cm && !p) showCat(cm);
   const key = p ? "p:" + p.id : cm ? "c:" + cm : "h";
+  if (key !== lastKey) $("szc").open = false; /* таблица размеров всегда закрыта при заходе на товар */
   if (key !== lastKey) { const first = lastKey === ""; lastKey = key; if (!first) playIn(p ? $("product") : cm ? $("catpage") : $("home")); }
   $("product").style.display = p ? "block" : "none";
   document.body.dataset.view = p ? "product" : cm ? "cat" : "home";
@@ -1720,7 +1765,6 @@ function paintCart() {
   }).join("");
   foot.innerHTML = '<div class="tot"><span>Итого</span><b>' + total + ' lei' + (unknown ? " +" : "") + '</b></div>'
     + '<a class="btn solid" id="cbuy" href="https://t.me/' + TG + '?text=' + encodeURIComponent(orderText()) + '" target="_blank" rel="noopener">Оформить в Telegram</a>'
-    + '<p class="note2">Откроется Telegram с готовым сообщением.</p>'
     + '<button type="button" class="clr" data-a="clear">Очистить корзину</button>';
 }
 $("clines").addEventListener("click", e => {
@@ -1742,17 +1786,6 @@ $("cshade").onclick = closeCart;
 $("topen").onclick = openCart;
 addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 addEventListener("hashchange", closeCart);
-/* размер под карточкой: тап = в корзину, без захода на товар */
-document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest(".qb");
-  if (!b) return;
-  e.preventDefault(); e.stopPropagation();
-  const card = b.closest(".card");
-  const p = card && PRODUCTS.find(x => x.id === card.getAttribute("href").slice(1).split("~")[0]);
-  if (!p) return;
-  const pic = card.querySelector(".pic");
-  addToCart(p.id, b.dataset.s, +(pic && pic.dataset.sel || 0), true);
-}, true);
 paintCart();
 
 /* логотип на главной: раз в минуту снова собирается по буквам */
@@ -1802,7 +1835,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   if (e.defaultPrevented || !e.target.closest) return;
   const v = document.body.dataset.view;
-  if (e.target.closest(".qb,.shr,.dot,.qs")) return;
+  if (e.target.closest(".shr,.dot")) return;
   if (v === "home" && (e.target.closest("a.card") || e.target.closest(".crow"))) { homeY = window.scrollY; fromCat = null; }
   else if (v === "cat" && e.target.closest("a.card")) { fromCat = decodeURIComponent(location.hash.slice(5)); catY = window.scrollY; }
 }, true);
