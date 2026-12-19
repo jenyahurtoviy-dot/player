@@ -739,6 +739,22 @@ footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top
   #catpage section:first-child{padding:24px 0 28px}
   #catpage #also{padding:28px 0 36px}
 }
+
+/* просмотр фото: круглая кнопка закрытия внизу по центру */
+#lb img{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+#lb .x{top:auto;right:auto;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:#000;font-size:0;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .25s var(--ez),background .25s var(--ez)}
+#lb .x::before,#lb .x::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;background:#000;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+#lb .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#lb .x:hover{background:#e6e6e6;border:0}
+#lb .x:active{transform:translateX(-50%) scale(.92)}
+
+/* просмотр фото: без крестика, плавное открытие и закрытие */
+#lb .x{display:none!important}
+#lb{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ez),visibility 0s .45s}
+#lb.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s var(--ez),visibility 0s}
+#lb img{opacity:0;transform:scale(.9) translateY(14px);transition:transform .6s var(--ez),opacity .45s var(--ez);will-change:transform,opacity}
+#lb.on img{opacity:1;transform:none}
+#lb img{max-height:90vh;max-height:90dvh}
 </style>
 </head>
 <body class="pre">
@@ -1024,6 +1040,14 @@ function renderRecent() {
   box.innerHTML = list.map(cardHTML).join("");
 }
 
+/* при открытии сайта всегда с самого верха: якорь вроде #categories из прошлого визита сбрасываем */
+(function () {
+  const h = location.hash.slice(1).split("~")[0];
+  const isView = h.indexOf("cat-") === 0 || PRODUCTS.some(x => x.id === h);
+  if (h && !isView) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+})();
+addEventListener("pageshow", () => { if (!location.hash) window.scrollTo(0, 0); });
+addEventListener("load", () => { if (!location.hash) window.scrollTo(0, 0); });
 addEventListener("hashchange", route); route();
 renderRecent();
 
