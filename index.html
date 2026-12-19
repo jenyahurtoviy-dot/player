@@ -723,9 +723,18 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
 #product #similar{padding:36px 0 44px;margin-top:36px;border-bottom:0}
 #catpage section:first-child{padding:32px 0 36px;border-bottom:0}
 #catpage #also{padding:36px 0 44px;border-bottom:0}
-footer{padding-top:24px}
+footer{border-top:1px solid #1a1a1a;padding:34px 0 calc(26px + env(safe-area-inset-bottom));color:var(--mute)}
+footer .wrap.fcol{display:grid;gap:16px;justify-content:stretch}
+footer .fbrand{display:block;color:#fff;font-family:"Arial Black","Arial Bold",Arial,sans-serif;font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
+footer .fl span{font-size:13px}
+footer .flinks{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+footer .flinks a{color:#bdbdbd;transition:color .25s var(--ez)}
+@media(hover:hover){footer .flinks a:hover{color:#fff}}
+footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top:14px}
+@media(min-width:901px){footer .wrap.fcol{grid-template-columns:1fr auto;align-items:center}footer .fcopy{grid-column:1/-1}}
 @media(max-width:900px){
-  #product #similar{padding:28px 0 calc(88px + env(safe-area-inset-bottom));margin-top:28px}
+  #product #similar{padding:28px 0 calc(var(--bb,76px) + 14px);margin-top:28px}
+  body[data-view=product] footer{display:none}
   #catpage section:first-child{padding:24px 0 28px}
   #catpage #also{padding:28px 0 36px}
 }
@@ -836,7 +845,11 @@ footer{padding-top:24px}
   <img id="lbimg" alt="" decoding="async">
 </div>
 <div id="xp" aria-hidden="true"><i></i><b>0%</b></div>
-<footer><div class="wrap"><span>© 2026 PLAYER.</span><span>Молдова</span></div></footer>
+<footer><div class="wrap fcol">
+  <div class="fl"><b class="fbrand">PLAYER.</b><span>Одежда онлайн в Молдове</span></div>
+  <div class="flinks"><a href="#categories">Каталог</a><a href="#contacts">Контакты</a><a href="https://t.me/playermdl" data-tg>Telegram</a></div>
+  <div class="fcopy">© 2026 PLAYER. Все права защищены.</div>
+</div></footer>
 
 <script>
 const TG = "font1zadmi";
@@ -962,6 +975,8 @@ function render() {
   }
 }
 let lastKey = "", bigTk = 0;
+function setBB() { const b = $("buybar"); if (b && b.offsetHeight) document.documentElement.style.setProperty("--bb", b.offsetHeight + "px"); }
+addEventListener("resize", () => { setBB(); });
 function hardTop() { try { SM.run = false; SM.tgt = 0; SM.cur = 0; SM.set = -1; } catch (e) {} window.scrollTo(0, 0); }
 function route() {
   const h = location.hash;
@@ -974,6 +989,8 @@ function route() {
   const key = p ? "p:" + p.id : cm ? "c:" + cm : "h";
   if (key !== lastKey) { const first = lastKey === ""; lastKey = key; if (!first) playIn(p ? $("product") : cm ? $("catpage") : $("home")); }
   $("product").style.display = p ? "block" : "none";
+  document.body.dataset.view = p ? "product" : cm ? "cat" : "home";
+  if (p) requestAnimationFrame(setBB);
   if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } if (hk !== undefined && p.colors[+hk]) { ci = +hk; ii = 0; } render(); hardTop(); setTimeout(() => { if (cur === p) renderSimilar(p); trackView(p.id); }, 500); }
   else if (cm) { hardTop(); }
   else if (h) { try { const el = document.querySelector(h); if (el) el.scrollIntoView(); } catch (e) {} }
