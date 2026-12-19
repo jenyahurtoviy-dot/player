@@ -1081,6 +1081,13 @@ img,.pic{backface-visibility:hidden}
   .rnav.prev{left:-4px}
   .rnav.next{right:-4px}
 }
+
+/* лента «Недавно смотрели»: без привязки, упирается в последнюю карточку, без пустого места справа */
+@media(max-width:640px){
+  #home #g-recent.rail{scroll-snap-type:none!important;padding-right:0!important;margin-right:0;scroll-padding:0}
+  #home #g-recent.rail .card{scroll-snap-align:none!important;margin-right:0}
+  #home #g-recent.rail::after{content:none!important}
+}
 </style>
 </head>
 <body class="pre">
@@ -1901,19 +1908,31 @@ document.addEventListener("click", e => {
   if (!l) return;
   const g = l.querySelector(".lg"); g.classList.add("jit"); clearTimeout(g._j); g._j = setTimeout(() => g.classList.remove("jit"), 900);
 }, true);
-/* стрелки у «Недавно смотрели» (телефон) */
+/* стрелки у «Недавно смотрели» (телефон): упираются в последнюю карточку, через 10 секунд лента сама возвращается в начало */
 (function () {
   const rail = document.getElementById("g-recent"), pv = document.getElementById("rprev"), nx = document.getElementById("rnext");
   if (!rail || !pv || !nx) return;
+  const maxLeft = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+  let rt = 0, touching = false;
   const upd = () => {
-    const max = rail.scrollWidth - rail.clientWidth - 2;
+    const m = maxLeft();
     pv.hidden = rail.scrollLeft <= 2;
-    nx.hidden = rail.scrollLeft >= max || max <= 0;
+    nx.hidden = m <= 2 || rail.scrollLeft >= m - 2;
+  };
+  const arm = () => {
+    clearTimeout(rt);
+    if (rail.scrollLeft > 2) rt = setTimeout(() => {
+      if (touching) return arm();
+      rail.scrollTo({ left: 0, behavior: "smooth" });
+    }, 10000);
   };
   const step = () => { const c = rail.querySelector(".card"); return c ? c.getBoundingClientRect().width + 10 : rail.clientWidth * .5; };
-  pv.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: "smooth" }));
-  nx.addEventListener("click", () => rail.scrollBy({ left: step(), behavior: "smooth" }));
-  rail.addEventListener("scroll", upd, { passive: true });
+  const go = x => { rail.scrollTo({ left: Math.max(0, Math.min(maxLeft(), x)), behavior: "smooth" }); };
+  pv.addEventListener("click", () => go(rail.scrollLeft - step()));
+  nx.addEventListener("click", () => go(rail.scrollLeft + step()));
+  rail.addEventListener("scroll", () => { upd(); arm(); }, { passive: true });
+  rail.addEventListener("touchstart", () => { touching = true; clearTimeout(rt); }, { passive: true });
+  rail.addEventListener("touchend", () => { touching = false; arm(); }, { passive: true });
   addEventListener("resize", upd);
   new MutationObserver(() => { rail.scrollLeft = 0; setTimeout(upd, 60); }).observe(rail, { childList: true });
   setTimeout(upd, 300);
