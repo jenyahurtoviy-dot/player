@@ -976,6 +976,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 }
 .bar img:hover{animation:none}
 </style>
+<style>
+/* ПЛАВНОСТЬ: ничего не летит и не прыгает, всё мягко проявляется на месте */
+:root{--soft:cubic-bezier(.25,.1,.25,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;translate:0 10px;scale:.99}to{opacity:1;translate:0 0;scale:1}}
+@keyframes titleIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes picIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;clip-path:none;transform:none}}
+@keyframes infoIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pgup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rv.in,.card.rv.in,#g-similar .card.rv.in,#g-also .card.rv.in{animation-duration:.9s;animation-timing-function:var(--soft)}
+.stag .card{animation-duration:.9s;animation-timing-function:var(--soft)}
+#product.pg-in>.wrap,#catpage.pg-in>section>.wrap{animation-duration:.7s;animation-timing-function:var(--soft)}
+.card,.btn,.crow,.qb,.shr,.cpbtn,.sizes button,.swatches button,.dot{transition-timing-function:var(--soft)!important;transition-duration:.35s!important}
+.card .pic img{transition-duration:.6s!important}
+#toast{transition:transform .5s var(--soft),opacity .4s var(--soft),visibility 0s .5s!important}
+#toast.show{transition-delay:0s!important}
+img,.pic{backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){.rv.in,.card.rv.in{animation:none}}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
