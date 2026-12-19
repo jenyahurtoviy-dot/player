@@ -784,6 +784,24 @@ footer .fcopy{font-size:12px;color:#666;border-top:1px solid #1a1a1a;padding-top
 .szc tr.on td:first-child{color:#000}
 .szc-note{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.5}
 
+
+/* корзина на телефоне — отдельная страница (#cart), как категории */
+#cart .cx .mb{display:none}
+@media(max-width:640px){
+  #cshade{display:none}
+  body.cartview #home,body.cartview #catpage,body.cartview #product,body.cartview footer,body.cartview .buybar,body.cartview #toast{display:none!important}
+  body.cartview #cart{position:static;width:auto;min-height:calc(100vh - 70px);border:0;transform:none;visibility:visible;transition:none}
+  body.cartview #clines{overflow:visible;flex:1 0 auto}
+  body.cartview #cfoot{position:sticky;bottom:0;z-index:5}
+  #cart .ch{flex-direction:column;align-items:flex-start;gap:14px;padding:24px 20px 18px}
+  #cart .ch{text-align:left!important;align-items:flex-start!important}
+  #cart .ch>*{align-self:flex-start!important;text-align:left!important}
+  #cart .cx{order:-1;padding:0;font-size:15px}
+  #cart .cx .dk{display:none}
+  #cart .cx .mb{display:inline}
+  #cart .ch h2{font-size:34px}
+  #cart .ch h2 small{font-size:15px}
+}
 /* кнопка корзины в шапке */
 .cartbtn{position:relative;display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);padding:9px 14px;font:600 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;transition:border-color .25s var(--ez),background .25s var(--ez)}
 @media(hover:hover){.cartbtn:hover{border-color:#fff}}
@@ -1173,7 +1191,7 @@ img,.pic{backface-visibility:hidden}
 </div>
 <div id="cshade"></div>
 <aside id="cart" aria-hidden="true" aria-label="Корзина">
-  <div class="ch"><h2>Корзина<small id="ctitle"></small></h2><button type="button" class="cx" id="cx">Закрыть</button></div>
+  <div class="ch"><h2>Корзина<small id="ctitle"></small></h2><button type="button" class="cx" id="cx"><span class="dk">Закрыть</span><span class="mb">← Назад</span></button></div>
   <div id="clines"></div>
   <div id="cfoot"></div>
 </aside>
@@ -1376,6 +1394,14 @@ function restoreY(y) {
 }
 function route() {
   const h = location.hash;
+  if (isMob() && h === "#cart") { showCartPage(); return; }
+  if (document.body.classList.contains("cartview")) {
+    const _id = h.slice(1).split("~")[0], _p = PRODUCTS.find(x => x.id === _id);
+    const _k = _p ? "p:" + _p.id : h.indexOf("#cat-") === 0 ? "c:" + decodeURIComponent(h.slice(5)) : "h";
+    const same = _k === lastKey && (_k !== "h" || !h);
+    hideCartPage();
+    if (same) { restoreY(cartY); return; }
+  }
   const [hid, hk] = h.slice(1).split("~");
   const p = PRODUCTS.find(x => x.id === hid);
   const cm = h.indexOf("#cat-") === 0 ? decodeURIComponent(h.slice(5)) : null;
@@ -1722,8 +1748,28 @@ function addToCart(id, size, c, quiet) {
   const b = $("cartbtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
   if (!quiet) toast(p.name + " · " + size + " — в корзине", { cart: true });
 }
-function openCart() { paintCart(); document.body.classList.add("cartopen"); $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show"); }
-function closeCart() { if (!document.body.classList.contains("cartopen")) return; document.body.classList.remove("cartopen"); $("cart").setAttribute("aria-hidden", "true"); }
+function isMob() { return matchMedia("(max-width:640px)").matches; }
+let cartY = 0, cartPushed = false;
+function showCartPage() {
+  paintCart();
+  document.body.classList.add("cartview");
+  $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show");
+  hardTop();
+}
+function hideCartPage() { document.body.classList.remove("cartview"); $("cart").setAttribute("aria-hidden", "true"); }
+function openCart() {
+  if (isMob()) {
+    if (document.body.classList.contains("cartview")) return;
+    cartY = window.scrollY; cartPushed = true; location.hash = "cart"; return;
+  }
+  paintCart(); document.body.classList.add("cartopen"); $("cart").setAttribute("aria-hidden", "false"); $("toast").classList.remove("show"); }
+function closeCart() {
+  if (isMob() && document.body.classList.contains("cartview")) {
+    if (cartPushed) { cartPushed = false; history.back(); }
+    else { history.pushState(null, "", location.pathname + location.search); route(); }
+    return;
+  }
+  if (!document.body.classList.contains("cartopen")) return; document.body.classList.remove("cartopen"); $("cart").setAttribute("aria-hidden", "true"); }
 function mergeLines() {
   const out = [];
   CART.forEach(x => { const f = out.find(y => y.id === x.id && y.s === x.s && y.c === x.c); if (f) f.q += x.q; else out.push(x); });
@@ -1746,7 +1792,7 @@ function paintCart() {
   if (!CART.length) {
     box.innerHTML = '<div class="cempty2"><b>Пока пусто</b><span>Выберите размер под любой карточкой, и вещь окажется здесь.</span><a class="btn line" href="#categories" id="cgo">Смотреть каталог</a></div>';
     foot.innerHTML = ""; foot.style.display = "none";
-    const g = $("cgo"); if (g) g.onclick = closeCart;
+    const g = $("cgo"); if (g) g.onclick = () => { if (!isMob()) closeCart(); };
     return;
   }
   foot.style.display = "";
@@ -1770,7 +1816,7 @@ function paintCart() {
 $("clines").addEventListener("click", e => {
   const el = e.target.closest("[data-a]"); if (!el) return;
   const a = el.dataset.a, i = +el.dataset.i;
-  if (a === "open") { closeCart(); return; }
+  if (a === "open") { if (!isMob()) closeCart(); return; }
   if (a === "size") { CART[i].s = el.dataset.s; mergeLines(); }
   else if (a === "plus") { if (cartTotal() >= CART_MAX) { toast("В корзине не может быть больше 99 товаров", { warn: true }); return; } CART[i].q++; }
   else if (a === "minus") { if (CART[i].q > 1) CART[i].q--; else CART.splice(i, 1); }
@@ -1785,7 +1831,7 @@ $("cx").onclick = closeCart;
 $("cshade").onclick = closeCart;
 $("topen").onclick = openCart;
 addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
-addEventListener("hashchange", closeCart);
+addEventListener("hashchange", () => { if (!isMob()) closeCart(); });
 paintCart();
 
 /* логотип на главной: раз в минуту снова собирается по буквам */
