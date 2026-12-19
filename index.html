@@ -638,7 +638,7 @@ nav a:not(.btn).act::after{transform:scaleX(1)}
 /* плавность: переходы между страницами, появление карточек, фото, кнопки */
 @keyframes pgfade{from{opacity:0}to{opacity:1}}
 @keyframes pgup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes imgin{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
+@keyframes imgin{from{opacity:0}to{opacity:1}}
 #home.pg-in,#catpage.pg-in,#product.pg-in{animation:pgfade .55s var(--ez) backwards}
 #product.pg-in>.wrap,#catpage.pg-in>section>.wrap{animation:pgup .75s var(--ez) backwards}
 #product.pg-in .info>*{animation:pgup .7s var(--ez) backwards}
@@ -651,7 +651,9 @@ nav a:not(.btn).act::after{transform:scaleX(1)}
 #product.pg-in .info>*:nth-child(7){animation-delay:0.43s}
 #product.pg-in .info>*:nth-child(8){animation-delay:0.48s}
 .stag .card{animation:rise .8s var(--ez) backwards;animation-delay:calc(var(--i,0)*.06s)}
-#big.swap{animation:imgin .5s var(--ez)}
+#big.swap{animation:imgin .4s var(--ez)}
+#big{background:#0a0a0a}
+#product .gal .pic{overflow:hidden;contain:layout paint}
 #recent.show{animation:pgfade .7s var(--ez)}
 .btn{transition:background .25s var(--ez),color .25s var(--ez),transform .25s var(--ez),border-color .25s var(--ez)}
 .btn:active{transform:scale(.97)}
@@ -662,7 +664,7 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
 @keyframes titleIn{from{opacity:0;transform:translateY(34px);letter-spacing:.09em}to{opacity:1;transform:none;letter-spacing:-.02em}}
 @keyframes softIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes picIn{from{opacity:0;clip-path:inset(14% 0 0 0);transform:translateY(40px) scale(.97)}to{opacity:1;clip-path:inset(0);transform:none}}
-@keyframes infoIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes infoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #catpage.pg-in>section>.wrap{animation:none}
 .stag .card{animation:cardIn 1.1s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0)*.09s + .18s)}
 .card.rv.in{animation:cardIn 1.1s cubic-bezier(.16,1,.3,1) backwards;animation-delay:var(--d,0s)}
@@ -671,9 +673,9 @@ header{transition:opacity .8s var(--ez),background .3s var(--ez)}
 #catpage.pg-in .head h2{animation:titleIn 1s cubic-bezier(.16,1,.3,1) backwards}
 #catpage.pg-in .head p,#catpage.pg-in .back{animation:softIn .8s var(--ez) .15s backwards}
 #product.pg-in>.wrap{animation:none}
-#product.pg-in .gal .pic{animation:picIn 1.1s cubic-bezier(.16,1,.3,1) backwards}
+#product.pg-in .gal .pic{animation:pgfade .6s var(--ez) backwards}
 #product.pg-in .back{animation:softIn .7s var(--ez) backwards}
-#product.pg-in .info>*{animation-name:infoIn;animation-duration:.9s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+#product.pg-in .info>*{animation-name:infoIn;animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 #similar .head{transition:none}
 /* телефон: без ползунка справа */
 @media (max-width:1024px),(pointer:coarse),(hover:none){#xp{display:none!important}}
@@ -911,7 +913,7 @@ function chips(box, items, curI, onPick) {
 function render() {
   const P = cur, C = P.colors[ci];
   $("gpic").className = "pic" + (P.cut ? " cut" : "");
-  { const b = $("big"), ns = S(C.imgs[ii]); if (b.getAttribute("src") !== ns) { b.src = ns; b.classList.remove("swap"); void b.offsetWidth; b.classList.add("swap"); } }
+  { const b = $("big"), ns = S(C.imgs[ii]); if (b.getAttribute("src") !== ns) { b.classList.remove("swap"); b.style.opacity = "0"; b.src = ns; const tk = ++bigTk, show = () => { if (tk !== bigTk) return; b.style.opacity = ""; b.classList.add("swap"); }; if (b.decode) b.decode().then(show, show); else b.onload = show; } }
   $("big").alt = P.name + ", " + C.n.toLowerCase();
   $("ptitle").textContent = P.title;
   $("plead").textContent = P.lead;
@@ -947,7 +949,8 @@ function render() {
     o.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(msg); $("note").textContent = "Сообщение скопировано. Вставьте его в Telegram."; };
   }
 }
-let lastKey = "";
+let lastKey = "", bigTk = 0;
+function hardTop() { try { SM.run = false; SM.tgt = 0; SM.cur = 0; SM.set = -1; } catch (e) {} window.scrollTo(0, 0); }
 function route() {
   const h = location.hash;
   const [hid, hk] = h.slice(1).split("~");
@@ -959,10 +962,10 @@ function route() {
   const key = p ? "p:" + p.id : cm ? "c:" + cm : "h";
   if (key !== lastKey) { const first = lastKey === ""; lastKey = key; if (!first) playIn(p ? $("product") : cm ? $("catpage") : $("home")); }
   $("product").style.display = p ? "block" : "none";
-  if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } if (hk !== undefined && p.colors[+hk]) { ci = +hk; ii = 0; } render(); renderSimilar(p); trackView(p.id); window.scrollTo(0, 0); }
-  else if (cm) { window.scrollTo(0, 0); }
+  if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } if (hk !== undefined && p.colors[+hk]) { ci = +hk; ii = 0; } render(); hardTop(); setTimeout(() => { if (cur === p) renderSimilar(p); trackView(p.id); }, 500); }
+  else if (cm) { hardTop(); }
   else if (h) { try { const el = document.querySelector(h); if (el) el.scrollIntoView(); } catch (e) {} }
-  else window.scrollTo(0, 0);
+  else hardTop();
 }
 
 /* recently viewed */
