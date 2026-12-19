@@ -997,6 +997,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 img,.pic{backface-visibility:hidden}
 @media(prefers-reduced-motion:reduce){.rv.in,.card.rv.in{animation:none}}
 </style>
+<style>
+/* производительность на телефоне: буквы логотипа — отдельные слои, анимация идёт на видеокарте */
+.lg i{will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0)}
+@media(hover:none),(pointer:coarse){
+  #recent .rv-bg video{display:none}
+  .rv.in,.card.rv.in{will-change:auto}
+}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
@@ -1391,7 +1399,10 @@ measure();
 
 
 /* inertial smooth scroll: runs on every display frame (60/120/144 Hz) */
-const SM = { on: !matchMedia("(prefers-reduced-motion: reduce)").matches, cur: 0, tgt: 0, run: false, last: 0, set: -1 };
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOUCH = matchMedia("(pointer:coarse)").matches || matchMedia("(hover:none)").matches;
+/* на телефоне прокрутку ведёт браузер (он плавнее JS-анимации), инерционный скролл только на компьютере */
+const SM = { on: !REDUCED && !TOUCH, cur: 0, tgt: 0, run: false, last: 0, set: -1 };
 const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
 function sStep(t) {
   if (!SM.run) return;
@@ -1406,7 +1417,7 @@ function sStep(t) {
   if (SM.run) requestAnimationFrame(sStep);
 }
 function goTo(y) {
-  if (!SM.on) { scrollTo({ top: y, behavior: "smooth" }); return; }
+  if (!SM.on) { scrollTo({ top: Math.min(maxY(), Math.max(0, y)), behavior: REDUCED ? "auto" : "smooth" }); return; }
   SM.tgt = Math.min(maxY(), Math.max(0, y));
   if (!SM.run) { SM.cur = scrollY; SM.set = scrollY; SM.last = 0; SM.run = true; requestAnimationFrame(sStep); }
 }
@@ -1435,7 +1446,7 @@ addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
-  if (!SM.on || !a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  if (REDUCED || !a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   const id = a.getAttribute("href").slice(1);
   if (!id || id.indexOf("~") > -1) return;
   const el = document.getElementById(id);
