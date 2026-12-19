@@ -888,6 +888,8 @@ nav a.tgbtn::after,nav a.tgbtn:hover::after{content:none!important;display:none!
 #addcart:focus,#shareprod:focus,#copyprod:focus{outline:none}
 #addcart:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #note{display:none!important}
+#product #addcart{transition:background-color .2s,color .2s}
+#product #addcart.done,#product #addcart.done:hover{background:#fff;color:#000}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
 <style>
@@ -1147,7 +1149,7 @@ function cardHTML(p) {
   const n = p.colors.length;
   return '<a class="card" href="#' + p.id + '"><div class="pic' + (p.cut ? " cut" : "") + '" data-sel="0">' + lays + off + '<div class="st-on">' + statusHTML(p) + '</div><span class="shr" role="button" tabindex="0" aria-label="Поделиться: ' + p.name + '" title="Поделиться">'+SHARE_SVG+'</span>' + sw + '</div><div class="meta"><span class="cat">' + p.cat + '</span><h3>' + p.name + '</h3><div class="row"><span class="pr">' + priceHTML(priced(p)) + '</span>' + (many ? '<span class="nc">' + n + (n < 5 ? " цвета" : " цветов") + '</span>' : "") + '</div></div>' + qsHTML(p) + '</a>';
 }
-function qsHTML(p) { return '<div class="qs"><span class="ql">+ в корзину</span>' + p.sizes.map(z => '<span class="qb" role="button" data-s="' + z + '" aria-label="В корзину, размер ' + z + '">' + z + '</span>').join("") + '</div>'; }
+function qsHTML(p) { return '<div class="qs">' + p.sizes.map(z => '<span class="qb" role="button" data-s="' + z + '" aria-label="В корзину, размер ' + z + '">' + z + '</span>').join("") + '</div>'; }
 /* цвет меняется только при наведении на кружки сбоку (на телефоне — по касанию) */
 function setLay(pic, k) {
   pic.querySelectorAll(".lay").forEach(l => l.classList.toggle("on", +l.dataset.k === k));
@@ -1214,7 +1216,7 @@ function render() {
   $("pst").innerHTML = statusHTML(P);
   $("pprice").innerHTML = priceHTML(priced(P, ci)) + (P.old ? '<span class="off2">-' + offPct(P) + '%</span>' : "");
   $("pfact").textContent = P.stock ? "В наличии в Кишинёве" : "Под заказ";
-  $("addcart").onclick = () => { addToCart(P.id, P.sizes[si], ci); const a = $("addcart"); a.textContent = "Добавлено"; a.blur(); clearTimeout(a._t); a._t = setTimeout(() => { a.textContent = "Добавить в корзину"; }, 1400); };
+  $("addcart").onclick = () => { const a = $("addcart"); if (addToCart(P.id, P.sizes[si], ci) === false) return; a.textContent = "Добавлено"; a.classList.add("done"); a.blur(); clearTimeout(a._t); a._t = setTimeout(() => { a.textContent = "Добавить в корзину"; a.classList.remove("done"); }, 1400); };
   chips($("sizes"), P.sizes, si, i => { si = i; render(); });
   const totalPhotos = C.imgs.length;
   ["photo-prev", "photo-next"].forEach(id => { $(id).hidden = totalPhotos < 2; });
@@ -1562,8 +1564,11 @@ function toast(msg) {
   const t = $("toast"); t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800);
 }
+const CART_MAX = 99;
+const cartTotal = () => CART.reduce((n, x) => n + x.q, 0);
 function addToCart(id, size, c, quiet) {
   const p = PRODUCTS.find(x => x.id === id); if (!p) return;
+  if (cartTotal() >= CART_MAX) { toast("В корзине не может быть больше 99 товаров"); return false; }
   c = c || 0;
   const f = CART.find(x => x.id === id && x.s === size && x.c === c);
   if (f) f.q++; else CART.push({ id, s: size, c, q: 1 });
@@ -1622,7 +1627,7 @@ $("clines").addEventListener("click", e => {
   const a = el.dataset.a, i = +el.dataset.i;
   if (a === "open") { closeCart(); return; }
   if (a === "size") { CART[i].s = el.dataset.s; mergeLines(); }
-  else if (a === "plus") CART[i].q++;
+  else if (a === "plus") { if (cartTotal() >= CART_MAX) { toast("В корзине не может быть больше 99 товаров"); return; } CART[i].q++; }
   else if (a === "minus") { if (CART[i].q > 1) CART[i].q--; else CART.splice(i, 1); }
   else if (a === "del") CART.splice(i, 1);
   saveCart(); paintCart();
