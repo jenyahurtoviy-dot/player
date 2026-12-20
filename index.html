@@ -1447,7 +1447,7 @@ function route() {
   if (p) requestAnimationFrame(setBB);
   if (p) { const bk = document.querySelector("#product .back"); if (bk) bk.href = "#cat-" + p.cat; if (cur !== p) { cur = p; ci = 0; ii = 0; si = 0; } { const ki = colorIdx(p, hk); if (ki >= 0) { ci = ki; ii = 0; } } render(); hardTop(); setTimeout(() => { if (cur === p) renderSimilar(p); trackView(p.id); }, 500); }
   else if (cm) { if (fromCat === cm) { const y = catY; fromCat = null; hardTop(); restoreY(y); } else hardTop(); }
-  else if (homeY != null && (!h || h === "#categories")) { const y = homeY; homeY = null; fromCat = null; restoreY(y); }
+  else if (homeY != null && (!h || h === "#categories" || h === "#top")) { const y = homeY; homeY = null; fromCat = null; restoreY(y); }
   else if (h) { try { const el = document.querySelector(h); if (el) el.scrollIntoView(); } catch (e) {} }
   else hardTop();
 }
@@ -1482,7 +1482,8 @@ function renderRecent() {
 (function () {
   const h = location.hash.slice(1).split("~")[0];
   const isView = h.indexOf("cat-") === 0 || PRODUCTS.some(x => x.id === h);
-  if (h && !isView) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  /* адрес главной всегда с #top: так браузер показывает на ней новую иконку вкладки, как на остальных страницах */
+  if (!isView && h !== "top") { try { history.replaceState(null, "", location.pathname + location.search + "#top"); } catch (e) {} }
 })();
 addEventListener("pageshow", () => { if (!location.hash) window.scrollTo(0, 0); });
 addEventListener("load", () => { if (!location.hash) window.scrollTo(0, 0); });
