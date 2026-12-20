@@ -1630,8 +1630,13 @@ addEventListener("resize", () => { setBB(); });
 function hardTop() { try { SM.run = false; SM.tgt = 0; SM.cur = 0; SM.set = -1; } catch (e) {} window.scrollTo(0, 0); }
 let homeY = null, fromCat = null, catY = 0;
 function restoreY(y) {
-  const go = () => { try { SM.run = false; SM.cur = SM.tgt = y; SM.set = -1; } catch (e) {} window.scrollTo(0, y); };
-  go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 400);
+  /* возвращаем на прежнее место сразу; повторные поправки (пока картинки догружаются) отменяются, как только человек сам тронул страницу */
+  let touched = false; const evs = ["touchstart", "touchmove", "wheel", "keydown", "mousedown", "scroll"];
+  const mark = e => { if (e.type === "scroll" && Math.abs(scrollY - y) < 3) return; touched = true; };
+  evs.forEach(ev => addEventListener(ev, mark, { passive: true, capture: true }));
+  const go = first => { if (!first && (touched || Math.abs(scrollY - y) < 2)) return; try { SM.run = false; SM.cur = SM.tgt = y; SM.set = -1; } catch (e) {} window.scrollTo(0, y); };
+  go(true); requestAnimationFrame(() => go(false)); setTimeout(() => go(false), 120);
+  setTimeout(() => { go(false); evs.forEach(ev => removeEventListener(ev, mark, true)); }, 400);
 }
 function route() {
   const h = location.hash;
