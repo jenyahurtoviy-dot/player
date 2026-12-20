@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- снег стартует первым делом: до загрузки тяжёлых стилей и картинок -->
-<canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none"></canvas>
+<canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:150;pointer-events:none"></canvas>
 <script>
 /* снегопад: рисуется в отдельном потоке (Web Worker + OffscreenCanvas), поэтому не тормозит, пока страница грузится.
    Если браузер так не умеет, тот же код работает в основном потоке. */
 function snowEngine(S){
-  var cv,ctx,W=0,H=0,dpr=1,flakes=[],raf=0,last=0,t=0,wind=0,windT=0,sv=0,hidden=false,px=-999,py=-999,dots=[],crys=[],fr=0;
+  var cv,ctx,W=0,H=0,dpr=1,flakes=[],raf=0,last=0,t=0,wind=0,windT=0,sv=0,hidden=false,sdt=0,px=-999,py=-999,dots=[],crys=[],fr=0;
   var raq=S.requestAnimationFrame?function(f){return S.requestAnimationFrame(f)}:function(f){return setTimeout(function(){f(Date.now())},16)};
   var caf=S.cancelAnimationFrame?function(i){S.cancelAnimationFrame(i)}:function(i){clearTimeout(i)};
   function mk(w,h){var c=typeof OffscreenCanvas!=="undefined"?new OffscreenCanvas(w,h):S.document.createElement("canvas");c.width=w;c.height=h;return c}
@@ -41,13 +41,13 @@ function snowEngine(S){
   function resize(w,h,d){
     W=w;H=h;dpr=d;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
     build();
-    var n=Math.round(Math.min(W<900?55:150,Math.max(40,W*H/(W<900?14000:11000))));
+    var n=Math.round(Math.min(W<900?34:150,Math.max(W<900?24:40,W*H/(W<900?16000:11000))));
     while(flakes.length<n)flakes.push(make(true));
     if(flakes.length>n)flakes.length=n;
   }
   function frame(now){
     raf=0;if(hidden)return;
-    var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;t+=dt;
+    var rdt=last?Math.min(.05,Math.max(.004,(now-last)/1000)):.016;last=now;sdt=sdt?sdt+(rdt-sdt)*.3:rdt;var dt=sdt;t+=dt;
     wind+=((windT+Math.sin(t*.25)*14)-wind)*Math.min(1,dt*1.6);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
     var sd0=0;if(sv){sd0=sv*Math.min(1,dt*10);sv-=sd0;if(Math.abs(sv)<.3){sd0+=sv;sv=0}}
@@ -72,13 +72,14 @@ function snowEngine(S){
       }
     }
     ctx.globalAlpha=1;
-    if(++fr%30===0&&typeof S.document==="undefined")S.postMessage({f:fr});
+    if((++fr===2||fr%30===0)&&typeof S.document==="undefined")S.postMessage({f:fr});
     raf=raq(frame);
   }
   function start(){if(!raf&&!hidden){last=0;raf=raq(frame)}}
   function stop(){if(raf){caf(raf);raf=0}}
   return{
-    init:function(c,w,h,d){cv=c;ctx=cv.getContext("2d");resize(w,h,d);start()},
+    init:function(c,w,h,d,st){cv=c;ctx=cv.getContext("2d");if(st){var gap=Math.max(0,Math.min(.6,(Date.now()-st.ts)/1000)),q;t=st.t+gap;wind=st.wind;windT=st.windT;flakes=st.fl;for(q=0;q<flakes.length;q++)flakes[q].y+=flakes[q].vy*gap}resize(w,h,d);start()},
+    state:function(){return{ts:Date.now(),t:t,wind:wind,windT:windT,fl:flakes.map(function(f){return{d:f.d,r:f.r,x:f.x,y:f.y,vy:f.vy,sa:f.sa,ss:f.ss,ph:f.ph,a:f.a,rot:f.rot,spin:f.spin}})}},
     resize:function(w,h,d){resize(w,h,d)},
     ptr:function(){},
     scroll:function(){},
@@ -89,11 +90,13 @@ function snowEngine(S){
   var cv=document.getElementById("snow");
   if(!cv||!cv.getContext)return;
   function dprNow(){return Math.min(window.devicePixelRatio||1,window.innerWidth<900?1:2)}
-  /* 1) мгновенный старт: снег рисуется сразу, вместе с самой первой отрисовкой страницы */
-  var mainEng=snowEngine(window), cur=mainEng, wEng=null;
+  function szW(c){return c.clientWidth||window.innerWidth}
+  function szH(c){return c.clientHeight||window.innerHeight}
+  var mainEng=snowEngine(window),cur=mainEng,wEng=null,vc=cv,lw=szW(cv),lh=szH(cv),ld=dprNow();
   window.__snowMode="main";
-  mainEng.init(cv,window.innerWidth,window.innerHeight,dprNow());
-  /* 2) почти сразу переносим снег в отдельный поток (не тормозит при загрузке и прокрутке) и плавно подменяем холст */
+  mainEng.init(cv,lw,lh,ld);
+  /* снег стартует сразу в основном потоке, а затем БЕСШОВНО переезжает в отдельный поток:
+     воркер получает те же самые снежинки (позиции, скорости, ветер) и продолжает с того же места, без смены картинки */
   function upgrade(){
     if(!(window.Worker&&window.OffscreenCanvas&&window.Blob&&window.URL))return;
     var c2=document.createElement("canvas");
@@ -111,17 +114,29 @@ function snowEngine(S){
       wk.onmessage=function(e){
         window.__snowFrames=e.data.f;
         if(done)return;done=true;
-        c2.style.opacity="1";
-        cv.style.transition="opacity .6s linear";cv.style.opacity="0";
-        setTimeout(function(){mainEng.vis(true);if(cv.parentNode)cv.parentNode.removeChild(cv)},700);
-        wEng=eng;cur=eng;window.__snowMode="worker";
+        /* мгновенная подмена в один кадр: оба холста рисуют одно и то же */
+        c2.style.opacity="1";cv.style.visibility="hidden";
+        mainEng.vis(true);
+        wEng=eng;cur=eng;vc=c2;window.__snowMode="worker";
+        if(document.hidden)eng.vis(true);
+        setTimeout(function(){if(cv.parentNode)cv.parentNode.removeChild(cv)},300);
       };
-      eng.init(off,window.innerWidth,window.innerHeight,dprNow());
+      wk.onerror=function(){if(done)return;try{wk.terminate()}catch(_){}if(c2.parentNode)c2.parentNode.removeChild(c2)};
+      eng.init(off,lw,lh,ld,mainEng.state());
     }catch(err){try{if(wk)wk.terminate()}catch(_){}}
   }
-  setTimeout(upgrade,60);
-  window.addEventListener("resize",function(){cur.resize(window.innerWidth,window.innerHeight,dprNow())});
-  document.addEventListener("visibilitychange",function(){mainEng.vis(document.hidden);if(wEng)wEng.vis(document.hidden)});
+  upgrade();
+  /* размер снега меняем только когда он правда изменился (на телефоне адресная строка прячется при прокрутке — это не повод пересоздавать снег) */
+  var rq=0;
+  window.addEventListener("resize",function(){
+    if(rq)return;
+    rq=requestAnimationFrame(function(){
+      rq=0;var w=szW(vc),h=szH(vc),d=dprNow();
+      if(w===lw&&Math.abs(h-lh)<2&&d===ld)return;
+      lw=w;lh=h;ld=d;cur.resize(w,h,d);
+    });
+  });
+  document.addEventListener("visibilitychange",function(){if(wEng)wEng.vis(document.hidden);else mainEng.vis(document.hidden)});
 })();
 </script>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
@@ -1165,12 +1180,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .card .pic img{transition-duration:.6s!important}
 #toast{transition:transform .5s var(--soft),opacity .4s var(--soft),visibility 0s .5s!important}
 #toast.show{transition-delay:0s!important}
-img,.pic{backface-visibility:hidden}
+
 @media(prefers-reduced-motion:reduce){.rv.in,.card.rv.in{animation:none}}
 </style>
 <style>
 /* производительность на телефоне: буквы логотипа — отдельные слои, анимация идёт на видеокарте */
-.lg i, .lg b{will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0)}
+
 @media(hover:none),(pointer:coarse){
   #recent .rv-bg video{display:none}
   .rv.in,.card.rv.in{will-change:auto}
@@ -1262,9 +1277,9 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px
 /* заставка: анимация логотипа стартует только когда страница показана (класс lgo) */
 html:not(.lgo) #start .lg i, html:not(.lgo) #start .lg b{animation:none!important;opacity:0}
 html:not(.lgo) #start .lg{animation:none!important}
-#snow,#snow2{position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none;transform:translateZ(0);will-change:transform}
+#snow,#snow2{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:150;pointer-events:none;transform:translateZ(0);will-change:transform}
 #snow{opacity:1}
-#snow2{transition:opacity .6s linear}
+#snow2{transition:none}
 </style>
 <style>
 /* свечение PLAYER.: у каждой буквы своё, оно появляется и двигается вместе с ней, без фильтров (одинаково на ПК и на телефоне) */
@@ -1284,6 +1299,21 @@ html:not(.lgo) #start .lg{animation:none!important}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 .blink{animation:blink 1.4s ease-in-out infinite}
 #start.out .go{animation:none}
+</style>
+<style>
+/* меньше фоновой работы: на страницах товаров и разделов логотип в шапке не анимируется */
+body[data-view="product"] .bar .lg i,body[data-view="product"] .bar .lg b,
+body[data-view="cat"] .bar .lg i,body[data-view="cat"] .bar .lg b{animation:none;opacity:1}
+</style>
+<style>
+/* v37: ничего не дёргается */
+.hero .lg,#start .lg{animation:none!important}               /* без периодической тряски логотипа */
+.bar .lg i,.bar .lg b{animation-iteration-count:1;animation-fill-mode:backwards} /* буквы в шапке падают один раз, а не каждые 6 секунд */
+.hero .logo-hero,#start img{animation-iteration-count:1,1,1}
+@media(hover:none),(pointer:coarse){
+  .card .pic img{transition:none}
+  header{transition:none}
+}
 </style>
 </head>
 <body class="pre">
@@ -2038,6 +2068,24 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 addEventListener("hashchange", () => { if (!isMob()) closeCart(); });
 paintCart();
 
+/* картинки: тяжёлые data-URI превращаем в лёгкие blob-ссылки в фоне, пока вы смотрите сайт */
+(function () {
+  if (!window.fetch || !window.URL || !URL.createObjectURL) return;
+  const keys = Object.keys(PIC); let i = 0;
+  const idle = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 1000 })) : (f => setTimeout(f, 80));
+  async function step() {
+    const t0 = performance.now();
+    while (i < keys.length && performance.now() - t0 < 6) {
+      const k = keys[i++], v = PIC[k];
+      if (typeof v === "string" && v.slice(0, 5) === "data:") {
+        try { const b = await (await fetch(v)).blob(); PIC[k] = URL.createObjectURL(b); } catch (e) {}
+      }
+    }
+    if (i < keys.length) idle(step);
+  }
+  addEventListener("load", () => setTimeout(() => idle(step), 800));
+})();
+
 /* логотип на главной: раз в минуту снова собирается по буквам */
 setInterval(() => {
   if (document.hidden || document.body.classList.contains("pre")) return;
@@ -2100,6 +2148,12 @@ document.addEventListener("click", e => {
   const l = e.target.closest && e.target.closest(".bar .hlogo");
   if (!l) return;
   const g = l.querySelector(".lg"); g.classList.add("jit"); clearTimeout(g._j); g._j = setTimeout(() => g.classList.remove("jit"), 900);
+  /* логотип всегда открывает страницу с самого верха: сбрасываем «вернуться на прежнее место» и мгновенно уходим в 0 */
+  e.preventDefault(); e.stopPropagation();
+  homeY = null; fromCat = null;
+  const top0 = () => { hardTop(); try { measure(); } catch (x) {} };
+  if (location.hash !== "#top") location.hash = "#top"; else route();
+  top0(); requestAnimationFrame(top0); setTimeout(top0, 60);
 }, true);
 /* стрелки у «Недавно смотрели» (телефон): упираются в последнюю карточку, через 10 секунд лента сама возвращается в начало */
 (function () {
