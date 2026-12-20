@@ -1102,10 +1102,29 @@ img,.pic{backface-visibility:hidden}
   #recent .rnav:disabled{opacity:.3;cursor:default}
 }
 </style>
+<style id="winter">
+/* ❄ зима: холодные акценты, сугроб над подвалом, кнопка снега */
+:root{--ice:#bfe6ff;--line:#1c232b}
+:focus-visible{outline-color:var(--ice)}
+header{border-bottom-color:#1c232b}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 95% at 80% 0%,rgba(110,175,235,.24),transparent 70%),
+             radial-gradient(45% 55% at 8% 100%,rgba(190,230,255,.09),transparent 70%)}
+.st i.on{animation-name:pulseIce}
+@keyframes pulseIce{0%{box-shadow:0 0 0 0 rgba(191,230,255,.6)}70%,100%{box-shadow:0 0 0 8px rgba(191,230,255,0)}}
+#xp i{background:repeating-linear-gradient(to top,var(--ice) 0 10px,transparent 10px 14px)}
+footer{position:relative;margin-top:16px;padding:22px 0 calc(22px + env(safe-area-inset-bottom))}
+footer::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70px 15px at 50% 100%,#eef8ff 97%,transparent 100%) 0 0/150px 16px repeat-x,
+    radial-gradient(ellipse 46px 10px at 50% 100%,#c9e4f7 97%,transparent 100%) 55px 6px/96px 10px repeat-x}
+#snow{position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
-<div id="start" role="button" tabindex="0" aria-label="Войти на сайт"><span class="lg" role="img" aria-label="PLAYER."><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span><div class="go blink">PRESS START</div><small>нажмите любую клавишу или коснитесь экрана</small></div>
+<div id="start" role="button" tabindex="0" aria-label="Войти на сайт"><span class="lg" role="img" aria-label="PLAYER."><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span><div class="go blink">PRESS START</div></div>
 <header><div class="wrap bar">
   <a href="#top" aria-label="PLAYER., на главную" class="hlogo"><span class="lg" role="img" aria-label="PLAYER."><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span></a>
   <nav><a href="#categories">Каталог</a><a href="#catalog">Под заказ</a><a href="#stock">В наличии</a><a href="#refer">Реферал</a><a class="tgbtn" href="https://t.me/playermdl" data-tg target="_blank" rel="noopener" aria-label="Telegram-канал" title="Telegram-канал"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a><button type="button" class="cartbtn" id="cartbtn" aria-label="Открыть корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="lbl">Корзина</span><span class="cnt" id="cnt" data-n="0">0</span></button></nav>
@@ -1966,6 +1985,81 @@ document.addEventListener("click", e => {
   addEventListener("hashchange", () => setTimeout(set, 0));
 })();
 
+</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+/* снегопад: глубина (мелкие далеко, крупные кристаллы близко), ветер от курсора, параллакс при прокрутке */
+(function(){
+  var cv=document.getElementById("snow");
+  if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext("2d"),on=true;
+  var W=0,H=0,flakes=[],raf=0,last=0,t=0,wind=0,windT=0,lastY=window.pageYOffset||0,ptr={x:-999,y:-999};
+  function make(init){
+    var d=Math.random();
+    return{d:d,r:.7+d*d*3.4,x:Math.random()*W,y:init?Math.random()*H:-12,
+      vy:16+d*64+Math.random()*14,sa:6+d*22,ss:.5+Math.random()*1.1,ph:Math.random()*6.3,
+      a:.35+d*.6,rot:Math.random()*6.3,spin:(Math.random()-.5)*.9}
+  }
+  function size(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth;H=window.innerHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.round(Math.min(150,Math.max(48,W*H/11000)));
+    while(flakes.length<n)flakes.push(make(true));
+    if(flakes.length>n)flakes.length=n;
+  }
+  function crystal(f){
+    var L=f.r*2.5,b=L*.36,i,k,an,c,s,tx,ty,tt;
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
+    ctx.strokeStyle="rgba(236,247,255,"+f.a+")";ctx.lineWidth=Math.max(.8,f.r*.26);ctx.lineCap="round";
+    ctx.beginPath();
+    for(i=0;i<3;i++){
+      an=i*Math.PI/3;c=Math.cos(an);s=Math.sin(an);
+      ctx.moveTo(-c*L,-s*L);ctx.lineTo(c*L,s*L);
+      for(k=-1;k<=1;k+=2){
+        tx=c*L*.55*k;ty=s*L*.55*k;tt=an+(k>0?0:Math.PI);
+        ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(tt+1.05)*b,ty+Math.sin(tt+1.05)*b);
+        ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(tt-1.05)*b,ty+Math.sin(tt-1.05)*b);
+      }
+    }
+    ctx.stroke();ctx.restore();
+  }
+  function frame(now){
+    raf=0;if(!on||document.hidden)return;
+    var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;t+=dt;
+    wind+=((windT+Math.sin(t*.25)*14)-wind)*Math.min(1,dt*1.6);
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<flakes.length;i++){
+      var f=flakes[i],k=.25+f.d*.9;
+      f.x+=(wind*k+Math.cos(t*f.ss+f.ph)*f.sa)*dt;
+      f.y+=f.vy*dt;
+      var dx=f.x-ptr.x,dy=f.y-ptr.y,q=dx*dx+dy*dy;
+      if(q<12100&&q>1){var m=Math.sqrt(q),push=(1-m/110);push*=push*220*(.3+f.d);f.x+=dx/m*push*dt;f.y+=dy/m*push*dt*.6}
+      if(f.y>H+14){var n=make(false);n.x=Math.random()*W;flakes[i]=f=n}
+      else if(f.x>W+30)f.x=-20;
+      else if(f.x<-30)f.x=W+20;
+      f.rot+=f.spin*dt;
+      if(f.r>2.7){crystal(f)}
+      else{ctx.fillStyle="rgba(228,243,255,"+f.a+")";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.2832);ctx.fill()}
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){if(!raf&&on&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}ctx.clearRect(0,0,W,H)}
+  window.addEventListener("resize",size);
+  window.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse"){ptr.x=e.clientX;ptr.y=e.clientY;windT=(e.clientX/W-.5)*2*70}
+  },{passive:true});
+  document.addEventListener("pointerleave",function(){ptr.x=ptr.y=-999;windT=0});
+  window.addEventListener("scroll",function(){
+    var y=window.pageYOffset||0,dy=y-lastY;lastY=y;
+    if(!on||!dy)return;
+    for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y-=dy*(.12+.5*f.d);if(f.y<-12)f.y+=H+24;else if(f.y>H+12)f.y-=H+24}
+  },{passive:true});
+  document.addEventListener("visibilitychange",function(){document.hidden?stop():start()});
+  size();start();
+})();
 </script>
 </body>
 </html>
