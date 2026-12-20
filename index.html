@@ -72,7 +72,7 @@ function snowEngine(S){
       }
     }
     ctx.globalAlpha=1;
-    if((++fr===2||fr%30===0)&&typeof S.document==="undefined")S.postMessage({f:fr});
+    if((++fr===1||fr%30===0)&&typeof S.document==="undefined")S.postMessage({f:fr});
     raf=raq(frame);
   }
   function start(){if(!raf&&!hidden){last=0;raf=raq(frame)}}
@@ -94,6 +94,8 @@ function snowEngine(S){
   function szH(c){return c.clientHeight||window.innerHeight}
   var lw=szW(cv),lh=szH(cv),ld=dprNow(),cur=null,vc=cv,mainEng=null,wk=null;
   window.__snowMode="none";
+  var root=document.documentElement;
+  function ready(){root.classList.remove("snowwait")}
   function fallback(){
     if(mainEng)return;
     mainEng=snowEngine(window);cur=mainEng;vc=cv;cv.style.visibility="";
@@ -114,9 +116,10 @@ function snowEngine(S){
       ["init","resize","ptr","scroll","vis"].forEach(function(m){
         eng[m]=function(){var a=[].slice.call(arguments);wk.postMessage({m:m,a:a},m==="init"?[a[0]]:[])};
       });
-      wk.onmessage=function(e){window.__snowFrames=e.data.f};
-      wk.onerror=function(){try{wk.terminate()}catch(_){}if(c2.parentNode)c2.parentNode.removeChild(c2);cur=null;fallback()};
+      wk.onmessage=function(e){window.__snowFrames=e.data.f;ready()};
+      wk.onerror=function(){ready();try{wk.terminate()}catch(_){}if(c2.parentNode)c2.parentNode.removeChild(c2);cur=null;fallback()};
       cv.style.visibility="hidden";
+      root.classList.add("snowwait");setTimeout(ready,800);
       cur=eng;vc=c2;window.__snowMode="worker";
       eng.init(off,lw,lh,ld);
       return true;
@@ -141,7 +144,7 @@ function snowEngine(S){
    поэтому на телефоне и на слабом интернете она не успевает «проиграться» до того, как страница показана */
 (function(){
   var root=document.documentElement,done=false,tries=0;
-  function go(){if(done)return;done=true;root.classList.add("lgo")}
+  function go(){if(done)return;if(root.classList.contains("snowwait")){setTimeout(go,30);return}done=true;root.classList.add("lgo")}
   function ready(){
     try{
       var v=getComputedStyle(root).getPropertyValue("--lg"),m=/url\(["']?([^"')]+)["']?\)/.exec(v);
@@ -1311,6 +1314,7 @@ body[data-view="cat"] .bar .lg i,body[data-view="cat"] .bar .lg b{animation:none
   header{transition:none}
 }
 </style>
+<style>html.snowwait #start{visibility:hidden;transition:none!important}</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
