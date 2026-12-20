@@ -1122,12 +1122,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px
 /* свечение логотипа PLAYER. */
 #start .lg,.hero .lg{filter:drop-shadow(0 0 5px rgba(255,255,255,.5)) drop-shadow(0 0 24px rgba(130,195,255,.8)) drop-shadow(0 0 64px rgba(90,160,235,.55))}
 header .lg{filter:drop-shadow(0 0 3px rgba(255,255,255,.35)) drop-shadow(0 0 10px rgba(130,195,255,.7))}
-#start::before{content:"";position:absolute;left:50%;top:46%;width:min(720px,130vw);height:300px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(110,175,235,.26),transparent);pointer-events:none;z-index:-1}
-@media(max-width:900px),(pointer:coarse){
-  #start .lg,.hero .lg{filter:drop-shadow(0 0 3px rgba(255,255,255,.5)) drop-shadow(0 0 14px rgba(130,195,255,.8))}
-  header .lg{filter:drop-shadow(0 0 7px rgba(130,195,255,.7))}
-}
-#snow{position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none;opacity:0;transition:opacity 2.4s ease}
+#snow{position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none;opacity:1;transform:translateZ(0);will-change:transform}
 </style>
 </head>
 <body class="pre">
@@ -1168,13 +1163,13 @@ function snowEngine(S){
   function resize(w,h,d){
     W=w;H=h;dpr=d;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
     build();
-    var n=Math.round(Math.min(150,Math.max(48,W*H/11000)));
+    var n=Math.round(Math.min(W<900?55:150,Math.max(40,W*H/(W<900?14000:11000))));
     while(flakes.length<n)flakes.push(make(true));
     if(flakes.length>n)flakes.length=n;
   }
   function frame(now){
     raf=0;if(hidden)return;
-    var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;t+=dt;
+    var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;t+=dt;
     wind+=((windT+Math.sin(t*.25)*14)-wind)*Math.min(1,dt*1.6);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
     for(var i=0;i<flakes.length;i++){
@@ -1214,7 +1209,7 @@ function snowEngine(S){
   var cv=document.getElementById("snow");
   if(!cv||!cv.getContext)return;
   var eng=null,mode="main",off=null;
-  function dprNow(){return Math.min(window.devicePixelRatio||1,window.innerWidth<900?1.5:2)}
+  function dprNow(){return Math.min(window.devicePixelRatio||1,window.innerWidth<900?1:2)}
   if(window.Worker&&window.OffscreenCanvas&&window.Blob&&window.URL&&cv.transferControlToOffscreen){
     try{
       var wk=new Worker(URL.createObjectURL(new Blob(["var E=("+snowEngine.toString()+")(self);self.onmessage=function(e){var d=e.data;E[d.m].apply(null,d.a)};"],{type:"text/javascript"})));
@@ -1230,7 +1225,7 @@ function snowEngine(S){
   if(!eng)eng=snowEngine(window);
   window.__snowMode=mode;
   eng.init(mode==="worker"?off:cv,window.innerWidth,window.innerHeight,dprNow());
-  requestAnimationFrame(function(){requestAnimationFrame(function(){cv.style.opacity="1"})});
+  
   window.addEventListener("resize",function(){eng.resize(window.innerWidth,window.innerHeight,dprNow())});
   /* курсор и прокрутка передаются пачкой раз в кадр */
   var pend=0,pp=null,sched=false,lastY=window.pageYOffset||0,windT=0;
