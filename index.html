@@ -3,6 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- снег стартует первым делом: до загрузки тяжёлых стилей и картинок -->
+<canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:150;pointer-events:none"></canvas>
+<script>
+/* снегопад: рисуется в отдельном потоке (Web Worker + OffscreenCanvas), поэтому не тормозит, пока страница грузится.
+   Если браузер так не умеет, тот же код работает в основном потоке. */
+function snowEngine(S){
+  var cv,ctx,W=0,H=0,dpr=1,flakes=[],raf=0,last=0,t=0,wind=0,windT=0,sv=0,hidden=false,px=-999,py=-999,dots=[],crys=[],fr=0;
+  var raq=S.requestAnimationFrame?function(f){return S.requestAnimationFrame(f)}:function(f){return setTimeout(function(){f(Date.now())},16)};
+  var caf=S.cancelAnimationFrame?function(i){S.cancelAnimationFrame(i)}:function(i){clearTimeout(i)};
+  function mk(w,h){var c=typeof OffscreenCanvas!=="undefined"?new OffscreenCanvas(w,h):S.document.createElement("canvas");c.width=w;c.height=h;return c}
+  function build(){
+    var k,r,sz,c,g,L,b,i,an,cs,sn,j,sg,tx,ty,tt;
+    dots=[];crys=[];
+    for(k=0;k<6;k++){r=.7+(k+.5)*(2/6);sz=Math.ceil(2*r*dpr)+4;c=mk(sz,sz);g=c.getContext("2d");g.fillStyle="#e4f3ff";g.beginPath();g.arc(sz/2,sz/2,r*dpr,0,6.2832);g.fill();dots.push(c)}
+    for(k=0;k<4;k++){
+      r=2.7+(k+.5)*.36;L=r*2.5;b=L*.36;sz=Math.ceil(2*L*dpr)+8;c=mk(sz,sz);g=c.getContext("2d");
+      g.translate(sz/2,sz/2);g.scale(dpr,dpr);g.strokeStyle="#ecf7ff";g.lineWidth=Math.max(.8,r*.26);g.lineCap="round";g.beginPath();
+      for(i=0;i<3;i++){
+        an=i*Math.PI/3;cs=Math.cos(an);sn=Math.sin(an);
+        g.moveTo(-cs*L,-sn*L);g.lineTo(cs*L,sn*L);
+        for(j=0;j<2;j++){
+          sg=j?1:-1;tx=cs*L*.55*sg;ty=sn*L*.55*sg;tt=an+(sg>0?0:Math.PI);
+          g.moveTo(tx,ty);g.lineTo(tx+Math.cos(tt+1.05)*b,ty+Math.sin(tt+1.05)*b);
+          g.moveTo(tx,ty);g.lineTo(tx+Math.cos(tt-1.05)*b,ty+Math.sin(tt-1.05)*b);
+        }
+      }
+      g.stroke();crys.push(c);
+    }
+  }
+  function make(init){
+    var d=Math.random();
+    return{d:d,r:.7+d*d*3.4,x:Math.random()*W,y:init?Math.random()*H:-12,
+      vy:16+d*64+Math.random()*14,sa:6+d*22,ss:.5+Math.random()*1.1,ph:Math.random()*6.3,
+      a:.35+d*.6,rot:Math.random()*6.3,spin:(Math.random()-.5)*.9}
+  }
+  function resize(w,h,d){
+    W=w;H=h;dpr=d;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    build();
+    var n=Math.round(Math.min(W<900?55:150,Math.max(40,W*H/(W<900?14000:11000))));
+    while(flakes.length<n)flakes.push(make(true));
+    if(flakes.length>n)flakes.length=n;
+  }
+  function frame(now){
+    raf=0;if(hidden)return;
+    var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;t+=dt;
+    wind+=((windT+Math.sin(t*.25)*14)-wind)*Math.min(1,dt*1.6);
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+    var sd0=0;if(sv){sd0=sv*Math.min(1,dt*10);sv-=sd0;if(Math.abs(sv)<.3){sd0+=sv;sv=0}}
+    for(var i=0;i<flakes.length;i++){
+      var f=flakes[i],k=.25+f.d*.9;
+      if(sd0){f.y-=sd0*(.12+.5*f.d);if(f.y<-12)f.y+=H+24;else if(f.y>H+12)f.y-=H+24}
+      f.x+=(wind*k+Math.cos(t*f.ss+f.ph)*f.sa)*dt;
+      f.y+=f.vy*dt;
+      var dx=f.x-px,dy=f.y-py,q=dx*dx+dy*dy;
+      if(q<12100&&q>1){var m=Math.sqrt(q),push=(1-m/110);push*=push*220*(.3+f.d);f.x+=dx/m*push*dt;f.y+=dy/m*push*dt*.6}
+      if(f.y>H+14){var n=make(false);n.x=Math.random()*W;flakes[i]=f=n}
+      else if(f.x>W+30)f.x=-20;
+      else if(f.x<-30)f.x=W+20;
+      f.rot+=f.spin*dt;
+      ctx.globalAlpha=f.a;
+      if(f.r>2.7){
+        var sp=crys[Math.min(3,Math.floor((f.r-2.7)/.36))],c=Math.cos(f.rot),s=Math.sin(f.rot);
+        ctx.setTransform(c,s,-s,c,f.x*dpr,f.y*dpr);ctx.drawImage(sp,-sp.width/2,-sp.height/2);ctx.setTransform(1,0,0,1,0,0);
+      }else{
+        var sd=dots[Math.min(5,Math.floor((f.r-.7)/(2/6)))];
+        ctx.drawImage(sd,f.x*dpr-sd.width/2,f.y*dpr-sd.height/2);
+      }
+    }
+    ctx.globalAlpha=1;
+    if(++fr%30===0&&typeof S.document==="undefined")S.postMessage({f:fr});
+    raf=raq(frame);
+  }
+  function start(){if(!raf&&!hidden){last=0;raf=raq(frame)}}
+  function stop(){if(raf){caf(raf);raf=0}}
+  return{
+    init:function(c,w,h,d){cv=c;ctx=cv.getContext("2d");resize(w,h,d);start()},
+    resize:function(w,h,d){resize(w,h,d)},
+    ptr:function(){},
+    scroll:function(){},
+    vis:function(h){hidden=h;h?stop():start()}
+  };
+}
+(function(){
+  var cv=document.getElementById("snow");
+  if(!cv||!cv.getContext)return;
+  var eng=null,mode="main",off=null;
+  function dprNow(){return Math.min(window.devicePixelRatio||1,window.innerWidth<900?1:2)}
+  if(window.Worker&&window.OffscreenCanvas&&window.Blob&&window.URL&&cv.transferControlToOffscreen){
+    try{
+      var wk=new Worker(URL.createObjectURL(new Blob(["var E=("+snowEngine.toString()+")(self);self.onmessage=function(e){var d=e.data;E[d.m].apply(null,d.a)};"],{type:"text/javascript"})));
+      wk.onmessage=function(e){window.__snowFrames=e.data.f};
+      off=cv.transferControlToOffscreen();
+      eng={};
+      ["init","resize","ptr","scroll","vis"].forEach(function(m){
+        eng[m]=function(){var a=[].slice.call(arguments);wk.postMessage({m:m,a:a},m==="init"?[a[0]]:[])};
+      });
+      mode="worker";
+    }catch(e){eng=null;off=null}
+  }
+  if(!eng)eng=snowEngine(window);
+  window.__snowMode=mode;
+  eng.init(mode==="worker"?off:cv,window.innerWidth,window.innerHeight,dprNow());
+  
+  window.addEventListener("resize",function(){eng.resize(window.innerWidth,window.innerHeight,dprNow())});
+  /* курсор и прокрутка передаются пачкой раз в кадр */
+  var pend=0,pp=null,sched=false,lastY=window.pageYOffset||0,windT=0;
+  function flush(){
+    sched=false;
+    if(pend){eng.scroll(pend);pend=0}
+    if(pp){eng.ptr(pp.x,pp.y,windT);pp=null}
+  }
+  function queue(){if(!sched){sched=true;requestAnimationFrame(flush)}}
+  window.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse"){windT=(e.clientX/window.innerWidth-.5)*2*70;pp={x:e.clientX,y:e.clientY};queue()}
+  },{passive:true});
+  document.addEventListener("pointerleave",function(){windT=0;pp={x:-999,y:-999};queue()});
+  window.addEventListener("scroll",function(){
+    var y=window.pageYOffset||0,dy=y-lastY;lastY=y;
+    if(dy){pend+=dy;queue()}
+  },{passive:true});
+  document.addEventListener("visibilitychange",function(){eng.vis(document.hidden)});
+})();
+</script>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <title>PLAYER.</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
@@ -1127,128 +1250,6 @@ header .lg{filter:drop-shadow(0 0 3px rgba(255,255,255,.35)) drop-shadow(0 0 10p
 </style>
 </head>
 <body class="pre">
-<canvas id="snow" aria-hidden="true"></canvas>
-<script>
-/* снегопад: рисуется в отдельном потоке (Web Worker + OffscreenCanvas), поэтому не тормозит, пока страница грузится.
-   Если браузер так не умеет, тот же код работает в основном потоке. */
-function snowEngine(S){
-  var cv,ctx,W=0,H=0,dpr=1,flakes=[],raf=0,last=0,t=0,wind=0,windT=0,sv=0,hidden=false,px=-999,py=-999,dots=[],crys=[],fr=0;
-  var raq=S.requestAnimationFrame?function(f){return S.requestAnimationFrame(f)}:function(f){return setTimeout(function(){f(Date.now())},16)};
-  var caf=S.cancelAnimationFrame?function(i){S.cancelAnimationFrame(i)}:function(i){clearTimeout(i)};
-  function mk(w,h){var c=typeof OffscreenCanvas!=="undefined"?new OffscreenCanvas(w,h):S.document.createElement("canvas");c.width=w;c.height=h;return c}
-  function build(){
-    var k,r,sz,c,g,L,b,i,an,cs,sn,j,sg,tx,ty,tt;
-    dots=[];crys=[];
-    for(k=0;k<6;k++){r=.7+(k+.5)*(2/6);sz=Math.ceil(2*r*dpr)+4;c=mk(sz,sz);g=c.getContext("2d");g.fillStyle="#e4f3ff";g.beginPath();g.arc(sz/2,sz/2,r*dpr,0,6.2832);g.fill();dots.push(c)}
-    for(k=0;k<4;k++){
-      r=2.7+(k+.5)*.36;L=r*2.5;b=L*.36;sz=Math.ceil(2*L*dpr)+8;c=mk(sz,sz);g=c.getContext("2d");
-      g.translate(sz/2,sz/2);g.scale(dpr,dpr);g.strokeStyle="#ecf7ff";g.lineWidth=Math.max(.8,r*.26);g.lineCap="round";g.beginPath();
-      for(i=0;i<3;i++){
-        an=i*Math.PI/3;cs=Math.cos(an);sn=Math.sin(an);
-        g.moveTo(-cs*L,-sn*L);g.lineTo(cs*L,sn*L);
-        for(j=0;j<2;j++){
-          sg=j?1:-1;tx=cs*L*.55*sg;ty=sn*L*.55*sg;tt=an+(sg>0?0:Math.PI);
-          g.moveTo(tx,ty);g.lineTo(tx+Math.cos(tt+1.05)*b,ty+Math.sin(tt+1.05)*b);
-          g.moveTo(tx,ty);g.lineTo(tx+Math.cos(tt-1.05)*b,ty+Math.sin(tt-1.05)*b);
-        }
-      }
-      g.stroke();crys.push(c);
-    }
-  }
-  function make(init){
-    var d=Math.random();
-    return{d:d,r:.7+d*d*3.4,x:Math.random()*W,y:init?Math.random()*H:-12,
-      vy:16+d*64+Math.random()*14,sa:6+d*22,ss:.5+Math.random()*1.1,ph:Math.random()*6.3,
-      a:.35+d*.6,rot:Math.random()*6.3,spin:(Math.random()-.5)*.9}
-  }
-  function resize(w,h,d){
-    W=w;H=h;dpr=d;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-    build();
-    var n=Math.round(Math.min(W<900?55:150,Math.max(40,W*H/(W<900?14000:11000))));
-    while(flakes.length<n)flakes.push(make(true));
-    if(flakes.length>n)flakes.length=n;
-  }
-  function frame(now){
-    raf=0;if(hidden)return;
-    var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;t+=dt;
-    wind+=((windT+Math.sin(t*.25)*14)-wind)*Math.min(1,dt*1.6);
-    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-    var sd0=0;if(sv){sd0=sv*Math.min(1,dt*10);sv-=sd0;if(Math.abs(sv)<.3){sd0+=sv;sv=0}}
-    for(var i=0;i<flakes.length;i++){
-      var f=flakes[i],k=.25+f.d*.9;
-      if(sd0){f.y-=sd0*(.12+.5*f.d);if(f.y<-12)f.y+=H+24;else if(f.y>H+12)f.y-=H+24}
-      f.x+=(wind*k+Math.cos(t*f.ss+f.ph)*f.sa)*dt;
-      f.y+=f.vy*dt;
-      var dx=f.x-px,dy=f.y-py,q=dx*dx+dy*dy;
-      if(q<12100&&q>1){var m=Math.sqrt(q),push=(1-m/110);push*=push*220*(.3+f.d);f.x+=dx/m*push*dt;f.y+=dy/m*push*dt*.6}
-      if(f.y>H+14){var n=make(false);n.x=Math.random()*W;flakes[i]=f=n}
-      else if(f.x>W+30)f.x=-20;
-      else if(f.x<-30)f.x=W+20;
-      f.rot+=f.spin*dt;
-      ctx.globalAlpha=f.a;
-      if(f.r>2.7){
-        var sp=crys[Math.min(3,Math.floor((f.r-2.7)/.36))],c=Math.cos(f.rot),s=Math.sin(f.rot);
-        ctx.setTransform(c,s,-s,c,f.x*dpr,f.y*dpr);ctx.drawImage(sp,-sp.width/2,-sp.height/2);ctx.setTransform(1,0,0,1,0,0);
-      }else{
-        var sd=dots[Math.min(5,Math.floor((f.r-.7)/(2/6)))];
-        ctx.drawImage(sd,f.x*dpr-sd.width/2,f.y*dpr-sd.height/2);
-      }
-    }
-    ctx.globalAlpha=1;
-    if(++fr%30===0&&typeof S.document==="undefined")S.postMessage({f:fr});
-    raf=raq(frame);
-  }
-  function start(){if(!raf&&!hidden){last=0;raf=raq(frame)}}
-  function stop(){if(raf){caf(raf);raf=0}}
-  return{
-    init:function(c,w,h,d){cv=c;ctx=cv.getContext("2d");resize(w,h,d);start()},
-    resize:function(w,h,d){resize(w,h,d)},
-    ptr:function(){},
-    scroll:function(){},
-    vis:function(h){hidden=h;h?stop():start()}
-  };
-}
-(function(){
-  var cv=document.getElementById("snow");
-  if(!cv||!cv.getContext)return;
-  var eng=null,mode="main",off=null;
-  function dprNow(){return Math.min(window.devicePixelRatio||1,window.innerWidth<900?1:2)}
-  if(window.Worker&&window.OffscreenCanvas&&window.Blob&&window.URL&&cv.transferControlToOffscreen){
-    try{
-      var wk=new Worker(URL.createObjectURL(new Blob(["var E=("+snowEngine.toString()+")(self);self.onmessage=function(e){var d=e.data;E[d.m].apply(null,d.a)};"],{type:"text/javascript"})));
-      wk.onmessage=function(e){window.__snowFrames=e.data.f};
-      off=cv.transferControlToOffscreen();
-      eng={};
-      ["init","resize","ptr","scroll","vis"].forEach(function(m){
-        eng[m]=function(){var a=[].slice.call(arguments);wk.postMessage({m:m,a:a},m==="init"?[a[0]]:[])};
-      });
-      mode="worker";
-    }catch(e){eng=null;off=null}
-  }
-  if(!eng)eng=snowEngine(window);
-  window.__snowMode=mode;
-  eng.init(mode==="worker"?off:cv,window.innerWidth,window.innerHeight,dprNow());
-  
-  window.addEventListener("resize",function(){eng.resize(window.innerWidth,window.innerHeight,dprNow())});
-  /* курсор и прокрутка передаются пачкой раз в кадр */
-  var pend=0,pp=null,sched=false,lastY=window.pageYOffset||0,windT=0;
-  function flush(){
-    sched=false;
-    if(pend){eng.scroll(pend);pend=0}
-    if(pp){eng.ptr(pp.x,pp.y,windT);pp=null}
-  }
-  function queue(){if(!sched){sched=true;requestAnimationFrame(flush)}}
-  window.addEventListener("pointermove",function(e){
-    if(e.pointerType==="mouse"){windT=(e.clientX/window.innerWidth-.5)*2*70;pp={x:e.clientX,y:e.clientY};queue()}
-  },{passive:true});
-  document.addEventListener("pointerleave",function(){windT=0;pp={x:-999,y:-999};queue()});
-  window.addEventListener("scroll",function(){
-    var y=window.pageYOffset||0,dy=y-lastY;lastY=y;
-    if(dy){pend+=dy;queue()}
-  },{passive:true});
-  document.addEventListener("visibilitychange",function(){eng.vis(document.hidden)});
-})();
-</script>
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
 <div id="start" role="button" tabindex="0" aria-label="Войти на сайт"><span class="lg" role="img" aria-label="PLAYER."><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span><div class="go blink">PRESS START</div></div>
 <header><div class="wrap bar">
