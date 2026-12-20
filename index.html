@@ -1278,6 +1278,13 @@ html:not(.lgo) #start .lg{animation:none!important}
 .lg b:nth-child(6){--n:5;left:50.9211%;width:63.5526%;top:-98.8372%;height:297.6744%;bottom:auto;background-image:var(--g6)}
 .lg b:nth-child(7){--n:6;left:69.7368%;width:52.6316%;top:-98.8372%;height:297.6744%;bottom:auto;background-image:var(--g7)}
 </style>
+<style>
+/* PRESS START: ярче и в стиле логотипа — белый с холодным свечением */
+#start .go{color:#fff;font-weight:900;text-shadow:0 0 6px rgba(255,255,255,.7),0 0 18px rgba(130,195,255,.85),0 0 42px rgba(90,160,235,.6)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.blink{animation:blink 1.4s ease-in-out infinite}
+#start.out .go{animation:none}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
