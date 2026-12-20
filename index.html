@@ -1951,6 +1951,26 @@ document.addEventListener("click", e => {
   setTimeout(upd, 300);
 })();
 
+/* иконка вкладки: при загрузке и при каждом переходе ставим заново, чтобы браузер не держал старую */
+(function () {
+  const sel = 'link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]';
+  const src = [...document.querySelectorAll(sel)].map(l => ({ rel: l.getAttribute("rel"), type: l.getAttribute("type"), sizes: l.getAttribute("sizes"), href: l.href.split("#")[0] }));
+  if (!src.length) return;
+  const set = () => {
+    document.querySelectorAll(sel).forEach(l => l.remove());
+    const v = "#" + Date.now();
+    src.forEach(o => {
+      const l = document.createElement("link");
+      l.rel = o.rel; if (o.type) l.type = o.type; if (o.sizes) l.setAttribute("sizes", o.sizes);
+      l.href = o.href + v; document.head.appendChild(l);
+    });
+  };
+  set();
+  addEventListener("pageshow", set);
+  addEventListener("load", () => setTimeout(set, 300));
+  addEventListener("hashchange", () => setTimeout(set, 0));
+})();
+
 </script>
 </body>
 </html>
