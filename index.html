@@ -1422,6 +1422,7 @@ body[data-view="cat"] .bar .lg i,body[data-view="cat"] .bar .lg b{animation:none
   <div class="grid" id="g-also"></div>
 </div></section></main>
 
+<main id="favpage"><div class="wrap"><a class="back" href="#top">← На главную</a><section id="s-liked"><div class="fh"><h2>Вам понравилось<small></small></h2></div><div class="frail"></div></section><section id="s-seen"><div class="fh"><h2>Недавно смотрели<small></small></h2></div><div class="frail"></div></section></div></main>
 <footer><div class="wrap"><span>© 2026 PLAYER.</span><span>Молдова</span></div></footer>
 
 <div id="shade"></div>
@@ -2212,6 +2213,179 @@ document.addEventListener("click", e => {
   addEventListener("hashchange", () => setTimeout(set, 0));
 })();
 
+</script>
+<style>
+.fv,#plike,#favbtn{-webkit-tap-highlight-color:transparent}
+.fv svg,#plike svg,#favbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .25s,stroke .25s}
+.off~.fv{bottom:44px}
+.fv{position:absolute;left:8px;bottom:8px;z-index:5;display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.fv.on,#plike.on,#favbtn.on{color:#ff4d67}
+.fv.on svg,#plike.on svg,#favbtn.on svg{fill:currentColor}
+.pop svg{animation:hpop .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes hpop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.hfly{position:fixed;z-index:200;pointer-events:none;color:#ff4d67;font-size:18px;line-height:1}
+#pstat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:14px 0;font-size:14px;color:#aaa}
+#plike{display:inline-flex;align-items:center;gap:8px;border:1px solid #333;background:none;color:#fff;padding:11px 18px;border-radius:999px;font:inherit;cursor:pointer;transition:border-color .25s}
+#plike.on{border-color:#ff4d67}
+#favbtn{position:relative;display:inline-grid;place-items:center;flex:none;width:38px;height:42px;width:42px;border:1px solid #fff;background:none;color:#fff;cursor:pointer;padding:0}
+#favbtn b{position:absolute;top:-8px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#ff4d67;color:#000;font-size:11px;line-height:18px;text-align:center}
+#favbtn b:empty{display:none}
+#favpage{display:none;min-height:75vh;padding:22px 0 50px}
+#favpage.open{display:block}
+#favpage .back{display:inline-block;margin-bottom:18px}
+#favpage section{margin-bottom:38px}
+#favpage .fh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#favpage h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+#favpage h2 small{color:var(--mute);font-size:15px;margin-left:8px}
+.frail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px}
+#favpage .frail .card{min-width:0;opacity:1;transform:none}
+.frail .fempty{grid-column:1/-1}
+@media(max-width:699px){
+.frail{gap:18px 7px}
+#favpage .frail :is(.qs,.cat,.sw,.st-on,.off,.nc){display:none!important}
+#favpage .frail .row{display:block}
+#favpage .frail .meta,#favpage .frail .meta *{font-size:11px!important;line-height:1.3;letter-spacing:0;padding-left:0;padding-right:0;overflow-wrap:anywhere}
+#favpage .frail .meta s{display:none}
+#favpage .frail .fv{left:4px;bottom:4px;width:26px;height:26px}
+#favpage .frail .fv svg{width:13px;height:13px}
+}
+.fempty{color:var(--mute);padding:30px 0}
+.pop::after{content:none}
+.pop svg{animation:hsoft .3s ease-out}
+@keyframes hsoft{50%{transform:scale(1.15)}}
+.fv,.fv.on,.off~.fv,.fc .fv{left:auto;bottom:auto;right:6px;top:6px;width:34px;height:34px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fv svg{width:20px;height:20px;stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 3px rgba(0,0,0,.65))}
+.fv.on svg,#plike.on svg,#favbtn.on svg{fill:#fff;stroke:#fff}
+.ptop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ptop h1{flex:1;min-width:0}
+#plike,#plike.on{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #2c2c2c;border-radius:0;background:none;color:#fff;cursor:pointer}
+#plike.on{border-color:#fff}
+#plike span{display:none}
+#plike svg{width:20px;height:20px;stroke-width:1.4}
+#pstat{display:flex;gap:4px 14px;margin:8px 0;font-size:12px;color:#777}
+#pstat:not(:has(span:not(:empty))){display:none}
+#favbtn b{background:#fff;color:#000}
+@media(max-width:699px){.card .pic .sw{margin-top:18px}.fv,.fv.on,.off~.fv{top:2px;right:2px}}
+@media(prefers-reduced-motion:reduce){.pop svg,.pop::after{animation:none}}
+</style>
+<button type="button" id="favbtn" aria-label="Избранное"></button>
+<script>
+(function(){
+/* СЮДА ВСТАВЬ ДАННЫЕ SUPABASE (Settings → API). Только anon / publishable ключ! */
+const SB_URL = "https://rzymvwlzbzqbyczjmoxd.supabase.co";
+const SB_KEY = "sb_publishable_OwD7z0Z8yjHnScZIcRPexg_9D-zC09l";
+
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let favs=get("player_favs",[]);
+let vid=get("player_vid","");
+if(!vid){vid=Date.now().toString(36)+Math.random().toString(36).slice(2,12);set("player_vid",vid)}
+const $$=id=>document.getElementById(id);
+const curId=()=>{const id=location.hash.slice(1).split("~")[0];return PRODUCTS.some(p=>p.id===id)?id:""};
+
+async function rpc(fn,body){
+  if(!SB_URL||!SB_KEY)return null;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    return r.ok?await r.json():null;
+  }catch(e){return null}
+}
+const H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.490-1.460 3-3.210 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.760 0-3 .500-4.500 2-1.500-1.500-2.740-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7Z"/></svg>';
+document.body.insertAdjacentHTML("beforeend",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></svg>');
+$$("favbtn").innerHTML=H+"<b></b>";
+const cart=document.querySelector("header .cartbtn");
+(cart?cart:document.querySelector("header nav").lastElementChild).before($$("favbtn"));
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pop(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function fly(from){
+  return; /* разлетающиеся сердечки выключены: спокойный вариант */
+  const a=from.getBoundingClientRect(),z=$$("favbtn").getBoundingClientRect(),x=a.left+a.width/2-8,y=a.top+a.height/2-8;
+  const mk=()=>{const e=document.createElement("i");e.className="hfly";e.textContent="♥";e.style.left=x+"px";e.style.top=y+"px";document.body.appendChild(e);return e};
+  for(let k=0;k<6;k++){const e=mk(),g=k*Math.PI/3;e.animate([{transform:"scale(.8)",opacity:1},{transform:"translate("+Math.cos(g)*34+"px,"+Math.sin(g)*34+"px) scale(.3)",opacity:0}],{duration:500,easing:"ease-out"}).onfinish=()=>e.remove()}
+  if(!z.width)return;
+  const e=mk(),dx=z.left+z.width/2-8-x,dy=z.top+z.height/2-8-y;
+  e.animate([{transform:"scale(1.6)"},{transform:"translate("+dx/2+"px,"+(dy/2-60)+"px) scale(1.4)"},{transform:"translate("+dx+"px,"+dy+"px) scale(.6)"}],{duration:700,easing:"ease-in-out"}).onfinish=()=>{e.remove();pop($$("favbtn"))};
+}
+const stat=$$("plead");
+stat.insertAdjacentHTML("afterend",'<div id="pstat"><button type="button" id="plike">'+H+'<span></span></button><span id="pviews"></span><span id="plikes"></span></div>');
+const title=$$("ptitle"),top_=document.createElement("div");top_.className="ptop";title.before(top_);top_.append(title);
+function show(s){
+  $$("pviews").textContent=s?"Сегодня посмотрели: "+s.today+" · всего: "+s.total:"";
+  $$("plikes").textContent=s?"Нравится: "+s.likes:"";
+}
+function paint(){
+  const pl=$$("plike"),tp=document.querySelector("#product .ptop");if(tp&&pl.parentNode!==tp)tp.append(pl);
+  document.querySelectorAll("a.card").forEach(a=>{
+    const pic=a.querySelector(".pic");if(!pic)return;
+    let b=pic.querySelector(".fv");
+    if(!b){b=document.createElement("span");b.className="fv";b.setAttribute("role","button");b.tabIndex=0;pic.appendChild(b)}
+    const id=a.getAttribute("href").slice(1).split("~")[0],on=favs.includes(id);
+    if(b.dataset.on!==String(on)){b.dataset.on=on;b.classList.toggle("on",on);if(!b.firstChild)b.innerHTML=H;b.setAttribute("aria-label",on?"Убрать из избранного":"В избранное")}
+  });
+  const n=String(favs.length||""),c=$$("favbtn").querySelector("b");if(c.textContent!==n)c.textContent=n;
+  $$("favbtn").classList.toggle("on",favs.length>0);
+  const me=favs.includes(curId()),p=$$("plike"),t=me?"В избранном":"В избранное";
+  p.classList.toggle("on",me);p.setAttribute("aria-label",t);p.title=t;if(p.lastChild.textContent!==t)p.lastChild.textContent=t;
+}
+function rail(id,list,empty){
+  const s=$$(id);
+  s.querySelector("small").textContent=list.length||"";
+  s.querySelector(".frail").innerHTML=list.length?list.map(cardHTML).join(""):'<p class="fempty">'+empty+'</p>';
+}
+function fill(){
+  rail("s-liked",PRODUCTS.filter(p=>favs.includes(p.id)),"Пока пусто. Нажми на сердечко у товара.");
+  const seen=loadRecent().map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+  rail("s-seen",seen,"");$$("s-seen").hidden=!seen.length;
+  paint();
+}
+function view(){
+  const on=location.hash==="#liked";
+  $$("favpage").classList.toggle("open",on);
+  if(!on)return;
+  ["home","catpage","product"].forEach(i=>$$(i).style.display="none");
+  document.body.dataset.view="liked";fill();scrollTo(0,0);
+}
+async function toggle(id){
+  const on=!favs.includes(id);
+  favs=on?favs.concat(id):favs.filter(x=>x!==id);
+  set("player_favs",favs);paint();
+  if(location.hash==="#liked")fill();
+  const s=await rpc("set_like",{pid:id,vid:vid,is_on:on});
+  if(s&&id===curId())show(s);
+}
+let last="";
+async function open_(){
+  const id=curId();if(id===last)return;last=id;show(null);paint();
+  if(!id)return;
+  const s=await rpc("add_view",{pid:id,vid:vid});
+  if(id===curId())show(s);
+}
+function act(e){
+  const h=e.target.closest&&e.target.closest(".fv");if(!h)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const id=h.closest("a").getAttribute("href").slice(1).split("~")[0];
+  if(!favs.includes(id)){pop(h);fly(h)}
+  toggle(id);
+}
+addEventListener("click",act,true);
+addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")act(e)},true);
+$$("plike").onclick=()=>{const p=$$("plike");if(!favs.includes(curId())){pop(p);fly(p)}toggle(curId())};
+$$("favbtn").onclick=()=>{location.hash="liked"};
+addEventListener("hashchange",view);
+let fromFav=false;
+$$("favpage").addEventListener("click",e=>{if(e.target.closest("a.card")&&!e.target.closest(".fv,.dot"))fromFav=true});
+addEventListener("click",e=>{
+  if(!fromFav||!e.target.closest("#product .back"))return;
+  e.preventDefault();e.stopImmediatePropagation();location.hash="liked";
+},true);
+addEventListener("hashchange",()=>{
+  if(!curId()){fromFav=false;return}
+  document.querySelector("#product .back").textContent=fromFav?"← Избранное":"← Каталог";
+});
+addEventListener("hashchange",open_);
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+paint();open_();
+})();
 </script>
 </body>
 </html>
