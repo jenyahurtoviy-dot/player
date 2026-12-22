@@ -2321,7 +2321,7 @@ function paint(){
   const n=String(favs.length||""),c=$$("favbtn").querySelector("b");if(c.textContent!==n)c.textContent=n;
   $$("favbtn").classList.toggle("on",favs.length>0);
   const me=favs.includes(curId()),p=$$("plike"),t=me?"В избранном":"В избранное";
-  p.classList.toggle("on",me);p.setAttribute("aria-label",t);p.title=t;if(p.lastChild.textContent!==t)p.lastChild.textContent=t;
+  p.classList.toggle("on",me);p.setAttribute("aria-label",t);p.title=t;if(p.dataset.t!==t){p.dataset.t=t;p.lastChild.textContent=t}
 }
 function rail(id,list,empty){
   const s=$$(id);
@@ -2381,6 +2381,144 @@ addEventListener("hashchange",()=>{
 addEventListener("hashchange",open_);
 new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
 paint();open_();
+})();
+</script>
+<style>#lang{flex:none;width:42px;height:42px;border:1px solid #fff;background:none;color:#fff;font:700 13px Helvetica,Arial,sans-serif;cursor:pointer}</style>
+<script>
+(function(){
+let ro=false;try{ro=localStorage.getItem("player_lang")==="ro"}catch(e){}
+const b=document.createElement("button");b.type="button";b.id="lang";b.textContent=ro?"RU":"RO";b.setAttribute("aria-label",ro?"Русский язык":"Limba română");
+b.onclick=()=>{try{localStorage.setItem("player_lang",ro?"ru":"ro")}catch(e){}location.reload()};
+(document.getElementById("favbtn")||document.querySelector("header nav").lastElementChild).before(b);
+if(!ro)return;
+document.documentElement.lang="ro";
+const D=`Одежда онлайн в Молдове. Заказ в пару сообщений.=Haine online în Moldova. Comandă în câteva mesaje.
+Выберите раздел, и справа выедет список вещей.=Alege o secțiune și lista apare în dreapta.
+Вернитесь к тому, что уже смотрели.=Revino la ce ai văzut deja.
+Привозим под ваш заказ. Доставка 2–4 недели. Условия уточняем в Telegram.=Aducem la comandă. Livrare în 2–4 săptămâni. Detaliile le stabilim pe Telegram.
+Скоро здесь появятся вещи, которые уже есть в Кишинёве. Новинки сначала выкладываем в Telegram.=În curând aici vor apărea articolele disponibile în Chișinău. Noutățile apar mai întâi pe Telegram.
+В этом разделе пока пусто. Новинки сначала выкладываем в Telegram.=Secțiunea e goală deocamdată. Noutățile apar mai întâi pe Telegram.
+Тебе и другу на банковскую карту. Просто за рекомендацию.=Ție și prietenului pe cardul bancar. Doar pentru o recomandare.
+Покупай и зарабатывай вместе с друзьями=Cumpără și câștigă împreună cu prietenii
+Соверши покупку в нашем магазине=Fă o cumpărătură în magazinul nostru
+Порекомендуй PLAYER. другу=Recomandă PLAYER. unui prieten
+Друг совершает покупку — вы оба получаете по 50 MDL на карту=Prietenul cumpără și primiți amândoi câte 50 MDL pe card
+Чем больше друзей пригласишь, тем больше заработаешь.=Cu cât inviți mai mulți prieteni, cu atât câștigi mai mult.
+PLAYER. — выгодно покупать, ещё выгоднее рекомендовать.=PLAYER. — avantajos să cumperi, și mai avantajos să recomanzi.
+Выберите размер под любой карточкой, и вещь окажется здесь.=Alege o mărime sub orice produs și el va apărea aici.
+Пока пусто. Нажми на сердечко у товара.=Încă nu e nimic. Apasă inima de pe un produs.
+Футболка свободного кроя с крупным принтом what?! и розовыми вопросительными знаками на груди. Пять цветов: белый, розовый, красный, синий и чёрный.=Tricou lejer cu imprimeu mare what?! și semne de întrebare roz pe piept. Cinci culori: alb, roz, roșu, albastru și negru.
+Свободные чёрные джинсы с эффектом потёртости и крупным принтом крыльев на спине. Широкий крой, пять карманов.=Blugi negri lejeri cu efect uzat și imprimeu mare cu aripi pe spate. Croială largă, cinci buzunare.
+Джинсы с объёмной вышивкой цветущей сакуры по штанинам и карманам, потёртостями и необработанным низом. Прямой крой, пять карманов. Два цвета: голубой и чёрный.=Blugi cu broderie în relief cu flori de sakura pe picioare și buzunare, zone uzate și tiv neprelucrat. Croială dreaptă, cinci buzunare. Două culori: bleu și negru.
+Тёплые спортивные штаны молочного цвета с принтом и меховой отделкой по низу штанин. Свободный крой, шнурок на поясе.=Pantaloni sport călduroși, culoarea laptelui, cu imprimeu și blană la manșete. Croială lejeră, șnur în talie.
+Чёрная куртка со стойкой, застёжками-узлами в восточном стиле и вышивкой цветущей ветки на груди. Манжеты и пояс на резинке.=Geacă neagră cu guler înalt, închideri cu noduri în stil oriental și broderie cu o ramură înflorită pe piept. Manșete și talie elastice.
+Свободный лонгслив с крупным графичным принтом на груди и каллиграфией по рукавам. Два цвета: чёрный и белый.=Bluză lejeră cu mânecă lungă, imprimeu grafic mare pe piept și caligrafie pe mâneci. Două culori: negru și alb.
+Замеры тела в сантиметрах.=Măsurile corpului în centimetri.
+PLAYER. — одежда онлайн в Молдове. Купи по моей рекомендации и получи 50 MDL на карту 🎁=PLAYER. — haine online în Moldova. Cumpără la recomandarea mea și primești 50 MDL pe card 🎁
+В корзине не может быть больше 99 товаров=În coș pot fi cel mult 99 de produse
++ позиции с ценой по запросу=+ articole cu preț la cerere
+Каталог=Catalog
+Под заказ=La comandă
+под заказ=la comandă
+В наличии в Кишинёве=În stoc în Chișinău
+В наличии=În stoc
+в наличии=în stoc
+Реферал=Recomandă
+Открыть корзину=Deschide coșul
+Очистить корзину=Golește coșul
+Добавить в корзину=Adaugă în coș
+в корзине=în coș
+Корзина=Coș
+Смотреть каталог=Vezi catalogul
+Telegram-канал=Canal Telegram
+Скоро=În curând
+Недавно смотрели=Văzute recent
+Пока пусто=Încă nimic
+Приведи друга=Adu un prieten
+Поделиться с другом=Trimite unui prieten
+Убрать из избранного=Șterge din favorite
+В избранном=În favorite
+В избранное=Adaugă la favorite
+Избранное=Favorite
+Вам понравилось=Ți-au plăcut
+Вам также может понравиться=Ți-ar putea plăcea
+Похожие товары=Produse similare
+Ещё из каталога.=Mai multe din catalog.
+Таблица размеров=Tabel de mărimi
+Заказать в Telegram=Comandă pe Telegram
+Оформить в Telegram=Finalizează pe Telegram
+Цена в Telegram=Preț pe Telegram
+Заказать=Comandă
+Скопировать ссылку=Copiază linkul
+Ссылка скопирована=Link copiat
+Поделиться=Distribuie
+Наличие=Disponibilitate
+2–4 недели=2–4 săptămâni
+Доставка=Livrare
+По Молдове=În toată Moldova
+Срок=Termen
+Цвет=Culoare
+цвет=culoare
+Размер=Mărime
+размер=mărime
+Грудь=Bust
+Талия=Talie
+Рост=Înălțime
+Бёдра=Șolduri
+На главную=Acasă
+на главную=acasă
+Войти на сайт=Intră pe site
+Увеличенное фото=Fotografie mărită
+Предыдущее фото=Fotografia anterioară
+Следующее фото=Fotografia următoare
+Фото скоро=Foto în curând
+Фото=Foto
+Сегодня посмотрели=Văzut azi
+всего=total
+Нравится=Aprecieri
+Молдова=Moldova
+Закрыть=Închide
+Назад=Înapoi
+Вперёд=Înainte
+Добавлено=Adăugat
+Итого=Total
+Убрать=Șterge
+Меньше=Mai puțin
+Больше=Mai mult
+шт.=buc.
+Тёмно-синий=Bleumarin
+тёмно-синий=bleumarin
+Молочный=Lăptos
+молочный=lăptos
+Голубой=Bleu
+голубой=bleu
+Розовый=Roz
+розовый=roz
+Красный=Roșu
+красный=roșu
+Чёрный=Negru
+чёрный=negru
+Белый=Alb
+белый=alb
+Синий=Albastru
+синий=albastru
+Серый=Gri
+серый=gri`.split("\n").map(l=>{const i=l.indexOf("=");return[l.slice(0,i),l.slice(i+1)]}).sort((a,b)=>b[0].length-a[0].length);
+const R=/[А-Яа-яЁё]/;
+const tr=s=>{
+  s=s.replace(/(\d+) модел(ь|и|ей)/g,(m,n)=>n+(n==="1"?" model":" modele")).replace(/(\d+) цвет(а|ов)?(?![а-я])/g,(m,n)=>n+(n==="1"?" culoare":" culori"));
+  for(const[a,c]of D)if(s.includes(a))s=s.split(a).join(c);
+  return s;
+};
+const A=["aria-label","title","alt","placeholder"];
+function walk(n){
+  if(n.nodeType===3){if(R.test(n.nodeValue)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}return}
+  if(n.nodeType!==1||n.id==="lang")return;
+  for(const a of A){const v=n.getAttribute(a);if(v&&R.test(v)){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}
+  n.childNodes.forEach(walk);
+}
+walk(document.body);
+new MutationObserver(l=>l.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:A});
 })();
 </script>
 </body>
