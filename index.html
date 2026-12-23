@@ -138,6 +138,18 @@ function snowEngine(S){
   document.addEventListener("visibilitychange",function(){if(cur)cur.vis(document.hidden)});
 })();
 </script>
+<script>
+/* на телефоне при прокрутке адресная строка браузера прячется/появляется и меняет высоту окна; это вызывало «resize» и пересчёт всей страницы (дёргания).
+   Пересчитываем только при смене ширины (поворот экрана), изменение одной высоты игнорируем. */
+(function(){
+  if(!window.matchMedia||!(matchMedia("(pointer:coarse)").matches||matchMedia("(hover:none)").matches))return;
+  var w=window.innerWidth;
+  window.addEventListener("resize",function(e){
+    if(window.innerWidth===w){e.stopImmediatePropagation();return}
+    w=window.innerWidth;
+  },true);
+})();
+</script>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <script>
 /* анимация логотипа на заставке стартует после первой отрисовки и после готовности картинки,
@@ -1315,6 +1327,17 @@ body[data-view="cat"] .bar .lg i,body[data-view="cat"] .bar .lg b{animation:none
 }
 </style>
 <style>html.snowwait #start{visibility:hidden;transition:none!important}</style>
+<style>
+/* плеер: иконки SVG, одинаковые на любом телефоне */
+#pl .plc button{display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s,opacity .2s}
+#pl .plc button:active{transform:scale(.9)}
+#pl .plc button svg{display:block;width:20px;height:20px;fill:currentColor;pointer-events:none}
+#pl #plprev svg,#pl #plnext svg{opacity:.85}
+#pl #plplay svg{width:20px;height:20px}
+#pl #plplay svg.ply{margin-left:2px}
+/* окно плеера без тяжёлого размытия: плавнее на телефоне */
+#pl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,16,18,.96)!important}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
@@ -2450,7 +2473,7 @@ body.cartopen #vinyl{display:none}
 <div id="pllist"></div>
 <input type="range" id="plseek" min="0" max="1000" value="0" aria-label="Перемотка">
 <div class="plt"><span id="plnow">0:00</span><span id="pldur">0:00</span></div>
-<div class="plc"><button type="button" id="plprev" aria-label="Назад">⏮︎</button><button type="button" id="plplay" aria-label="Включить музыку">▶</button><button type="button" id="plnext" aria-label="Вперёд">⏭︎</button></div>
+<div class="plc"><button type="button" id="plprev" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="2.6" height="14" rx="1.1"/><path d="M20 5.6v12.8a1 1 0 0 1-1.55.84l-9.4-6.4a1 1 0 0 1 0-1.68l9.4-6.4A1 1 0 0 1 20 5.6z"/></svg></button><button type="button" id="plplay" aria-label="Включить музыку"><svg class="ply" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.52.85l12-7.4a1 1 0 0 0 0-1.7l-12-7.4A1 1 0 0 0 7 4.6z"/></svg></button><button type="button" id="plnext" aria-label="Вперёд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6v12.8a1 1 0 0 0 1.55.84l9.4-6.4a1 1 0 0 0 0-1.68l-9.4-6.4A1 1 0 0 0 4 5.6z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1.1"/></svg></button></div>
 <label class="plv"><span>Громкость</span><input type="range" id="plvol" min="0" max="100" value="80"></label>
 </div>
 <script>
@@ -2472,10 +2495,11 @@ function load(i,go){
   a.src=TRACKS[n].file;seek.value=0;fill();$("pltitle").textContent=TRACKS[n].name;$("plartist").textContent=TRACKS[n].artist;$("plnow").textContent="0:00";$("pldur").textContent="0:00";list();
   if(go)play();
 }
+const ICO_PLAY='<svg class="ply" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.52.85l12-7.4a1 1 0 0 0 0-1.7l-12-7.4A1 1 0 0 0 7 4.6z"/></svg>',ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>';
 function play(){const p=a.play();if(p)p.catch(()=>ui())}
 function ui(){
   const on=!a.paused;v.classList.toggle("on",on);m.classList.toggle("on",on);
-  $("plplay").textContent=on?"❚❚":"▶";$("plplay").setAttribute("aria-label",on?"Пауза":"Включить музыку");
+  $("plplay").innerHTML=on?ICO_PAUSE:ICO_PLAY;$("plplay").setAttribute("aria-label",on?"Пауза":"Включить музыку");
 }
 v.onclick=()=>{const o=m.classList.toggle("open");v.setAttribute("aria-expanded",o)};
 v.addEventListener("keydown",e=>e.stopPropagation());
@@ -2640,5 +2664,10 @@ walk(document.body);
 new MutationObserver(l=>l.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:A});
 })();
 </script>
+<style>
+/* плеер с музыкой не показываем, пока не нажат «PRESS START» (раньше он мелькал на секунду, пока заставка ещё готовилась) */
+#vinyl{transition:transform .2s,opacity .7s ease,visibility .7s}
+body.pre #vinyl,body.pre #pl,html.snowwait #vinyl,html.snowwait #pl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+</style>
 </body>
 </html>
