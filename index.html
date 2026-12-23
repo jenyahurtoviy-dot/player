@@ -1338,6 +1338,13 @@ body[data-view="cat"] .bar .lg i,body[data-view="cat"] .bar .lg b{animation:none
 /* окно плеера без тяжёлого размытия: плавнее на телефоне */
 #pl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,16,18,.96)!important}
 </style>
+<style>
+/* ничего не выходит за ширину экрана: свечение логотипа и широкие блоки раньше давали лишнюю прокрутку вбок,
+   из-за чего телефон «подстраивал» страницу под размер и она сдвигалась */
+html{overflow-x:hidden}
+body{max-width:100%}
+header,.hero,section,footer{overflow-x:clip}
+</style>
 </head>
 <body class="pre">
 <noscript><style>#start{display:none}.pre main,.pre header,.pre footer{opacity:1;transform:none;pointer-events:auto}.pre .hero *{opacity:1!important}</style></noscript>
