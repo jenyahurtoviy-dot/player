@@ -1381,7 +1381,7 @@ header,.hero,section,footer{overflow-x:clip}
 <div id="start" role="button" tabindex="0" aria-label="Войти на сайт"><span class="lg" role="img" aria-label="PLAYER."><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span><div class="go blink">PRESS START</div></div>
 <header><div class="wrap bar">
   <a href="#top" aria-label="PLAYER., на главную" class="hlogo"><span class="lg" role="img" aria-label="PLAYER."><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><b aria-hidden="true"></b><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span></a>
-  <nav><a href="#categories">Каталог</a><a href="#catalog">Под заказ</a><a href="#stock">В наличии</a><a href="#refer">Реферал</a><a class="tgbtn" href="https://t.me/playermdl" data-tg target="_blank" rel="noopener" aria-label="Telegram-канал" title="Telegram-канал"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a><button type="button" class="cartbtn" id="cartbtn" aria-label="Открыть корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="lbl">Корзина</span><span class="cnt" id="cnt" data-n="0">0</span></button></nav>
+  <nav><a href="#stock">В наличии</a><a href="#catalog">Под заказ</a><a href="#categories">Каталог</a><a href="#refer">Реферал</a><a class="tgbtn" href="https://t.me/playermdl" data-tg target="_blank" rel="noopener" aria-label="Telegram-канал" title="Telegram-канал"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a><button type="button" class="cartbtn" id="cartbtn" aria-label="Открыть корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="lbl">Корзина</span><span class="cnt" id="cnt" data-n="0">0</span></button></nav>
 </div></header>
 
 <main id="home">
@@ -1400,11 +1400,11 @@ header,.hero,section,footer{overflow-x:clip}
   </a>
 </div></div>
 
+
 <section id="categories"><div class="wrap">
   <div class="head"><h2>Каталог</h2><p>Выберите раздел, и справа выедет список вещей.</p></div>
   <div id="crows"></div>
 </div></section>
-
 <section id="recent">
   <div class="rv-bg" aria-hidden="true">
     <video autoplay muted loop playsinline poster="">
@@ -1416,16 +1416,21 @@ header,.hero,section,footer{overflow-x:clip}
     <div class="rail" id="g-recent"></div>
   </div>
 </section>
-
+<section id="stock"><div class="wrap">
+  <div class="head"><h2>В наличии в Кишинёве</h2></div>
+  <div id="g-stock"></div>
+</div></section>
 <section id="catalog"><div class="wrap">
   <div class="head"><h2>Под заказ</h2><p>Привозим под ваш заказ. Доставка 2–4 недели. Условия уточняем в Telegram.</p></div>
   <div class="grid" id="g-order"></div>
 </div></section>
 
-<section id="stock"><div class="wrap">
-  <div class="head"><h2>В наличии в Кишинёве</h2></div>
-  <div id="g-stock"></div>
-</div></section>
+
+
+
+
+
+
 
 
 <section id="refer"><div class="wrap"><div class="rf">
@@ -1968,7 +1973,7 @@ function renderAlso(c) {
   if (simIO) $("g-also").querySelectorAll(".card").forEach(x => { x.classList.add("rv"); simIO.observe(x); });
 }
 function showCat(c) {
-  const list = PRODUCTS.filter(p => inCategory(p, c));
+  const list = PRODUCTS.filter(p => inCategory(p, c)).sort((a, b) => b.stock - a.stock);
   $("cptitle").textContent = c;
   $("cpsub").textContent = list.length ? list.length + (list.length === 1 ? " модель" : list.length < 5 ? " модели" : " моделей") : "";
   document.title = "PLAYER.";
@@ -1982,7 +1987,7 @@ let lastBtn = null;
 function openCat(c) {
   lastBtn = document.activeElement;
   $("ctitle").textContent = c;
-  const list = PRODUCTS.filter(p => inCategory(p, c));
+  const list = PRODUCTS.filter(p => inCategory(p, c)).sort((a, b) => b.stock - a.stock);
   const body = $("cbody");
   if (list.length) {
     body.innerHTML = '<div class="grid">' + list.map(cardHTML).join("") + '</div>';
@@ -2867,5 +2872,6 @@ document.addEventListener("click",e=>{
 },true);
 })();
 </script>
+<style>@media(max-width:640px){.pic .st-on{left:6px;top:8px;right:42px}.pic .st-on .st{font-size:9px;line-height:1.25;gap:5px;padding:4px 7px}}</style>
 </body>
 </html>
