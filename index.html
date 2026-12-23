@@ -2641,7 +2641,35 @@ b.onclick=()=>{try{localStorage.setItem("player_lang",ro?"ru":"ro")}catch(e){}lo
 (document.getElementById("favbtn")||document.querySelector("header nav").lastElementChild).before(b);
 if(!ro)return;
 document.documentElement.lang="ro";
-const D=`Одежда онлайн в Молдове. Заказ в пару сообщений.=Haine online în Moldova. Comandă în câteva mesaje.
+const D=`Чёрный лонгслив свободного кроя с принтом венков из хлопковых цветов по всему изделию и на рукавах. Круглый ворот, манжеты и пояс на резинке. В наличии в Кишинёве.=Bluză neagră lejeră cu mânecă lungă, cu imprimeu de coronițe din flori de bumbac pe toată suprafața și pe mâneci. Guler rotund, manșete și talie cu elastic. În stoc în Chișinău.
+Синий лонгслив с логотипом-подковой на груди и крупным орнаментом по рукавам. Круглый ворот, манжеты и пояс на резинке. В наличии в Кишинёве.=Bluză albastră cu mânecă lungă, cu logo în formă de potcoavă pe piept și ornament mare pe mâneci. Guler rotund, manșete și talie cu elastic. În stoc în Chișinău.
+Белый лонгслив с серым эффектом потёртости по всему изделию и логотипом Chrome Hearts на груди. На спине у ворота надпись. Круглый ворот, манжеты и пояс на резинке. В наличии в Кишинёве.=Bluză albă cu mânecă lungă, cu efect uzat gri pe toată suprafața și logo Chrome Hearts pe piept. Inscripție pe spate, lângă guler. Guler rotund, manșete și talie cu elastic. În stoc în Chișinău.
+Чёрное худи с капюшоном и принтом на груди: голубая надпись spider, красная паутина и звёзды. Карман-кенгуру, манжеты и пояс на резинке. В наличии в Кишинёве.=Hanorac negru cu glugă și imprimeu pe piept: inscripția albastră spider, pânză de păianjen roșie și stele. Buzunar cangur, manșete și talie cu elastic. În stoc în Chișinău.
+Новый дроп: смотреть товары в наличии в Кишинёве=Drop nou: vezi produsele în stoc în Chișinău
+Новый дроп: Chrome Hearts, Denim Tears, Spider=Drop nou: Chrome Hearts, Denim Tears, Spider
+Здравствуйте! Хочу заказать:=Bună ziua! Vreau să comand:
+Оформить в Telegram=Comandă în Telegram
+Очистить корзину=Golește coșul
+В избранное=La favorite
+ — в корзине= — adăugat în coș
+К оплате=De plată
+в наличии=în stoc
+В наличии=În stoc
+новинки=noutăți
+новинка=noutate
+новинок=noutăți
+Смотреть=Vezi
+Убрать=Șterge
+Меньше=Mai puțin
+Больше=Mai mult
+Размер=Mărime
+размер=mărime
+цвет — =culoare — 
+Купон=Cupon
+Итого=Total
+· от =· de la 
+ шт.= buc.
+Одежда онлайн в Молдове. Заказ в пару сообщений.=Haine online în Moldova. Comandă în câteva mesaje.
 Выберите раздел, и справа выедет список вещей.=Alege o secțiune și lista apare în dreapta.
 Вернитесь к тому, что уже смотрели.=Revino la ce ai văzut deja.
 Привозим под ваш заказ. Доставка 2–4 недели. Условия уточняем в Telegram.=Aducem la comandă. Livrare în 2–4 săptămâni. Detaliile le stabilim pe Telegram.
@@ -2766,11 +2794,13 @@ const tr=s=>{
 };
 const A=["aria-label","title","alt","placeholder"];
 function walk(n){
-  if(n.nodeType===3){if(R.test(n.nodeValue)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}return}
+  if(n.nodeType===3){if(n.parentNode&&R.test(n.nodeValue)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}return}
   if(n.nodeType!==1||n.id==="lang")return;
   for(const a of A){const v=n.getAttribute(a);if(v&&R.test(v)){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}
   n.childNodes.forEach(walk);
 }
+/* сообщения в Telegram тоже на румынском */
+addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href*="?text="],a[href*="&text="]');if(!l)return;const u=new URL(l.href),t=u.searchParams.get("text");if(t&&R.test(t)){u.searchParams.set("text",tr(t));l.href=u.href}});
 walk(document.body);
 new MutationObserver(l=>l.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:A});
 })();
