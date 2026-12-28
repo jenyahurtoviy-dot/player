@@ -1600,12 +1600,12 @@ const PRODUCTS = [
     lead: "Свободный лонгслив с крупным графичным принтом на груди и каллиграфией по рукавам. Два цвета: чёрный и белый.",
     sizes: ["S","M","L","XL","XXL"],
     colors: [{ n: "Чёрный", hex: "#111111", imgs: ["lbf", "lbb"] }, { n: "Белый", hex: "#f2f2f2", imgs: ["lwf", "lwb"] }] }
-  ,{ id: "denim-tears-black", cat: "LONGSLEEVES", name: "Denim Tears Longsleeve", price: 500, old: null, stock: true, cut: false,
+  ,{ id: "denim-tears-black", cat: "LONGSLEEVES", name: "Denim Tears Longsleeve", price: 400, old: 500, stock: true, cut: false,
     title: "Denim Tears Longsleeve",
     lead: "Чёрный лонгслив свободного кроя с принтом венков из хлопковых цветов по всему изделию и на рукавах. Круглый ворот, манжеты и пояс на резинке. В наличии в Кишинёве.",
     sizes: ["XXL"],
     colors: [{ n: "Чёрный", hex: "#111111", imgs: ["dtf", "dtb"] }] },
-  { id: "spider-hoodie", cat: "HOODIES", name: "Spider Hoodie", price: 600, old: null, stock: true, cut: false,
+  { id: "spider-hoodie", cat: "HOODIES", name: "Spider Hoodie", price: 500, old: 600, stock: true, cut: false,
     title: "Spider Web Hoodie",
     lead: "Чёрное худи с капюшоном и принтом на груди: голубая надпись spider, красная паутина и звёзды. Карман-кенгуру, манжеты и пояс на резинке. В наличии в Кишинёве.",
     sizes: ["L"],
@@ -1644,7 +1644,7 @@ const colorIdx = (p, k) => { if (k === undefined) return -1; let i = p.colors.fi
 const pHash = (p, i) => "#" + p.id + (p.colors.length > 1 ? "~" + ck(p, i) : "");
 function statusHTML(p) { return '<span class="st"><i class="' + (p.stock ? "on" : "") + '"></i>' + (p.stock ? "В наличии в Кишинёве" : "Под заказ") + '</span>'; }
 function priced(p, i = 0) { return { ...p, price: p.colors[i]?.price ?? p.price }; }
-function priceHTML(p) { return p.price == null ? "<b>Цена в Telegram</b>" : (p.old ? "<s>" + p.old + "</s>" : "") + "<b>" + p.price + " lei</b>"; }
+function priceHTML(p) { return p.price == null ? "<b>Цена в Telegram</b>" : (p.old ? "<s>" + p.old + "</s>" : "") + (p.old ? '<b class="now">' : "<b>") + p.price + " lei</b>"; }
 /* метка NEW: всё, чего нет в этом списке старых товаров, считается новым.
    Чтобы убрать метку у товара, допишите его id сюда */
 const OLD_IDS = ["what-tee","angel-jeans","sakura-jeans","uniform-pants","blossom-jacket","made-heaven"];
@@ -1962,14 +1962,14 @@ if ("IntersectionObserver" in window) {
 }
 
 /* catalog curtain */
-const CATS = ["HOODIES", "T-SHIRTS", "LONGSLEEVES", "JEANS", "JACKETS", "PANTS"];
-const inCategory = (p, c) => p.cat === c || (p.alsoIn || []).includes(c);
+const CATS = ["SALE", "HOODIES", "T-SHIRTS", "LONGSLEEVES", "JEANS", "JACKETS", "PANTS"];
+const inCategory = (p, c) => (c === "SALE" && !!p.old) || p.cat === c || (p.alsoIn || []).includes(c);
 const rows = $("crows");
 CATS.forEach(c => {
   const n = PRODUCTS.filter(p => inCategory(p, c)).length;
   const b = document.createElement("button");
-  b.type = "button"; b.className = "crow";
-  b.innerHTML = '<span class="cn">' + c + '</span><span class="cm">' + (n ? n + (n === 1 ? " модель" : n < 5 ? " модели" : " моделей") : "Скоро") + '</span>';
+  b.type = "button"; b.className = c === "SALE" ? "crow sale" : "crow";
+  b.innerHTML = '<span class="cn">' + c + (c === "SALE" ? '<em>скидки</em>' : "") + '</span><span class="cm">' + (n ? n + (n === 1 ? " модель" : n < 5 ? " модели" : " моделей") : "Скоро") + '</span>';
   b.onclick = () => { location.hash = "cat-" + c; };
   rows.appendChild(b);
 });
@@ -2005,7 +2005,7 @@ function renderAlso(c) {
 }
 function showCat(c) {
   const list = PRODUCTS.filter(p => inCategory(p, c)).sort((a, b) => b.stock - a.stock);
-  $("cptitle").textContent = c;
+  $("cptitle").textContent = c === "SALE" ? "Скидки" : c;
   $("cpsub").textContent = list.length ? list.length + (list.length === 1 ? " модель" : list.length < 5 ? " модели" : " моделей") : "";
   document.title = "PLAYER.";
   renderAlso(c);
@@ -2729,6 +2729,8 @@ PLAYER. — одежда онлайн в Молдове. Купи по моей 
 В корзине не может быть больше 99 товаров=În coș pot fi cel mult 99 de produse
 + позиции с ценой по запросу=+ articole cu preț la cerere
 Каталог=Catalog
+Скидки=Reduceri
+скидки=reduceri
 Под заказ=La comandă
 под заказ=la comandă
 В наличии в Кишинёве=În stoc în Chișinău
@@ -2909,5 +2911,13 @@ document.addEventListener("click",e=>{
 })();
 </script>
 <style>@media(max-width:640px){.pic .st-on{left:6px;top:8px;right:42px}.pic .st-on .st{font-size:9px;line-height:1.25;gap:5px;padding:4px 7px}}</style>
+<style>
+/* скидки */
+.off,.off2{background:#ff3b30!important;color:#fff!important}
+.pr b.now,.price b.now,#product .price b.now,#product .buybar .bp b.now{color:#ff453a!important}
+.pr s{margin-right:8px;color:#777}
+#crows .crow.sale,#crows .crow.sale:hover{color:#ff453a}
+.crow.sale em{font-style:normal;font-size:14px;font-weight:700;letter-spacing:0;margin-left:12px;padding:4px 10px;border-radius:8px;background:#ff3b30;color:#fff;vertical-align:middle}
+</style>
 </body>
 </html>
