@@ -2259,7 +2259,7 @@ paintCart();
   if (!el || !n) { const c = document.getElementById("drop"); if (c) c.style.display = "none"; return; }
   const w = n % 10 === 1 && n % 100 !== 11 ? "новинка" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "новинки" : "новинок");
   el.textContent = n + " " + w;
-  const from = Math.min(...st.map(p => p.price));
+  const from = 400; /* цена «от» на карточке дропа, задана вручную */
   const f = document.getElementById("dr-from"); if (f) f.textContent = " · от " + from + " lei";
 })();
 
