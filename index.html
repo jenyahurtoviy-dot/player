@@ -2279,7 +2279,7 @@ paintCart();
 /* NEW DROP: счётчик и цена «от» берутся из товаров в наличии */
 (function () {
   const st = PRODUCTS.filter(p => DROP_IDS.includes(p.id) && p.stock && p.price != null);
-  const n = st.length ? 7 : 0, el = document.getElementById("dr-n"); /* 7 вещей на фото дропа */
+  const n = st.length ? 8 : 0, el = document.getElementById("dr-n"); /* число новинок на карточке дропа, задано вручную */
   if (!el || !n) { const c = document.getElementById("drop"); if (c) c.style.display = "none"; return; }
   const w = n % 10 === 1 && n % 100 !== 11 ? "новинка" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "новинки" : "новинок");
   el.textContent = n + " " + w;
